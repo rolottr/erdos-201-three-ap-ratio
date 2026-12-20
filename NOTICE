@@ -1,0 +1,26 @@
+Erdős Problem #201 — Uniform Lower Bounds on Three-Term Progression-Free Subsets
+Copyright (c) 2026 Nicolas Fernando Martini
+
+Original code and Lean 4 proofs in this repository are licensed under the MIT License (see LICENSE).
+
+Third-party notice:
+
+Erdos201/Pinned.lean contains definition and API excerpts (`Set.IsAPOfLengthWith`,
+`Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`,
+`Erdos201.G`, and basic helper lemmas) from google-deepmind/formal-conjectures at commit
+ecc6eb8fff91580c0a16ad135adae1d1323b2c35:
+
+1. https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/201.lean
+   Original file SHA-256: 87315eeb4cb561847024019428a65cec6968863f7f0f5e024924f7b5cc4c3126
+   Copyright 2026 The Formal Conjectures Authors.
+   Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+2. https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean
+   Original file SHA-256: def47ca6e921c684f5b90fab64aee3eda43b04b0b82bc5ae510207ebb1262a94
+   Copyright 2025 The Formal Conjectures Authors.
+   Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
+
+Modifications: imports narrowed to Mathlib dependencies used by the extracted definitions
+and API; open conjecture declarations omitted. The definitions `Set.IsAPOfLengthWith`,
+`Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`, and
+`Erdos201.G` are preserved verbatim.

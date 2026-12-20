@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Uniform Lower Bounds on Three-Term Progression-Free Subsets of Arbitrary Integer Sets (Erdős Problem #201)"
+type: software
+version: "0.1.0"
+date-released: "2026-12-20"
+license: "MIT"
+repository-code: "https://github.com/rolottr/erdos-201-three-ap-ratio"
+authors:
+  - given-names: "Nicolas Fernando"
+    family-names: "Martini"
+    email: "nmartini.dev@gmail.com"
+    alias: "rolottr"
+abstract: >-
+  Lean 4 kernel-verified uniform lower bounds for Erdős Problem #201 (k = 3):
+  for every natural number N, 1242209 * R 3 N <= 5120000 * G 3 N (G_3(N)/R_3(N) >= 0.2426189...)
+  and 31 * R 3 N <= 128 * G 3 N (G_3(N)/R_3(N) >= 0.2421875). Uses verbatim definitions of
+  Erdos201.R, Erdos201.G, and progression-free sets from google-deepmind/formal-conjectures
+  commit ecc6eb8fff91580c0a16ad135adae1d1323b2c35. Both open conjectures of Erdős Problem #201
+  (erdos_201.parts.i and erdos_201.parts.ii) remain open.
+keywords:
+  - Erdős problems
+  - Erdős #201
+  - Lean 4
+  - arithmetic progressions
+  - Riddell's function
+  - additive combinatorics
