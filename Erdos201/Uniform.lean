@@ -1,4 +1,20 @@
-import Erdos201.Loss
+module
+
+public import Erdos201.Loss
+
+/-!
+# The uniform bounds
+
+`comparison` proves `1242209 * E.card ≤ 5120000 * A.maxAPFreeCard 3` for every set `E ⊆ Icc 1
+A.card` that is 3-term-progression-free, when `5 ≤ A.card` (its proof averages over primes), so
+it is the theorem for an arbitrary such set `A`. `uniform_thm` specialises it to the set that
+attains `G 3 N` and closes the cases `N ≤ 4` by hand, and `elementary_thm` is its rounding to
+`31 / 128`. The public theorems `Erdos201.uniform` and `Erdos201.elementary` with the
+`Challenge.lean` statements are declared in `Solution.lean`.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 
@@ -8,7 +24,7 @@ lemma comparison (A E : Finset ℤ) (hN : 5 ≤ A.card)
   let n := A.card
   have hn : 5 ≤ n := hN
   obtain ⟨p,hp,prime⟩ := Nat.exists_infinite_primes (16*n*n + (spanOf A).sup Int.natAbs + 1)
-  letI : Fact p.Prime := ⟨prime⟩
+  have : Fact p.Prime := ⟨prime⟩
   have nz : ∀ d ∈ spanOf A, (d : ZMod p) ≠ 0 := by
     intro d hd eq
     apply (mem_erase.mp hd).1
@@ -36,7 +52,7 @@ lemma comparison (A E : Finset ℤ) (hN : 5 ≤ A.card)
   change 1242209*n*(2*h) ≤ _ at hl
   nlinarith only [Nat.mul_le_mul_right E.card hl,ht,Nat.mul_le_mul_right (A.maxAPFreeCard 3) hhi]
 
-theorem uniform (N : ℕ) : 1242209 * R 3 N ≤ 5120000 * G 3 N := by
+theorem uniform_thm (N : ℕ) : 1242209 * R 3 N ≤ 5120000 * G 3 N := by
   classical
   obtain ⟨A,rfl,ha⟩ := G_attained 3 N
   rw [← ha]
@@ -66,7 +82,9 @@ theorem uniform (N : ℕ) : 1242209 * R 3 N ≤ 5120000 * G 3 N := by
     omega
   omega
 
-theorem elementary (N : ℕ) : 31 * R 3 N ≤ 128 * G 3 N := by
-  have := uniform N
+theorem elementary_thm (N : ℕ) : 31 * R 3 N ≤ 128 * G 3 N := by
+  have := uniform_thm N
   omega
 end Erdos201
+
+end

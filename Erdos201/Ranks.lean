@@ -1,6 +1,19 @@
-import Erdos201.Pinned
-import Mathlib.Algebra.BigOperators.Intervals
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
+module
+
+public import Erdos201.Pinned
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Rank and tail rank
+
+For a finite set `A` of integers and one of its elements `c`, `rank A c` and `tailRank A c` count
+the elements below and above `c`. `loss K i = K - 400 * i` is the cost charged to the `i`-th
+smallest rank; `rank_sum` turns the sum over `A` into a sum over `range A.card` and `loss_bound`
+is the quadratic lower bound for that sum.
+-/
+
+@[expose] public section
 
 namespace Erdos201
 open Finset
@@ -65,12 +78,13 @@ lemma loss_bound (N : ℕ) :
     sum_le_sum_of_subset_of_nonneg (range_mono hk) (by intros; omega)
   have gauss : (∑ i ∈ range k, i)*2 + k = k*k := by
     rw [sum_range_id_mul_two]
-    cases k <;> simp <;> ring
+    cases k <;> simp; ring
   have hx : K ≤ 400*k := by unfold k; omega
   have hy : 400*k ≤ K+400 := by unfold k; omega
   change K^2 + 400*K ≤ 800 * ∑ i ∈ range N, loss K i
   obtain ⟨d,hd⟩ := Nat.exists_eq_add_of_le hx
   have hd' : d ≤ 400 := by omega
   nlinarith [Nat.mul_le_mul_left d hd',congrArg (· * K) hd,congrArg (· * k) hd,congrArg (· * d) hd]
-
 end Erdos201
+
+end

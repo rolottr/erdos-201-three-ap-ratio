@@ -1,6 +1,22 @@
-import Erdos201.Clip
-import Mathlib.Algebra.Field.ZMod
-import Mathlib.Data.Nat.Prime.Infinite
+module
+
+public import Erdos201.Clip
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Data.Nat.Prime.Infinite
+
+/-!
+# Arcs in the prime field
+
+`ball p r` is the discrete ball of radius `r` in `ZMod p` and `code W e u = 2 * W * (e - 1) + u`
+orders the `W` positions of the `e`-th block. A point `(a, u)` of `A ×ˢ range W` is `allowed` for
+the slope `α` when `α * d` avoids the ball of radius `radius W u` for every step `d` of which `a`
+is a centre, and `fibre A E W α β` is the set of allowed points with key `β`. `labels` shows that
+three allowed points of one fibre whose first coordinates form a progression carry the same label
+of `E` and have second coordinates forming a progression.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 variable {A E : Finset ℤ} {N p W : ℕ}
@@ -93,3 +109,5 @@ lemma labels {α β : ZMod p} {x y z : (ℤ × ℕ) × ℤ}
   rw [hxy,hzy] at eq
   exact ⟨hxy,hzy,by omega⟩
 end Erdos201
+
+end

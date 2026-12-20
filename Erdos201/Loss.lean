@@ -1,4 +1,16 @@
-import Erdos201.Average
+module
+
+public import Erdos201.Average
+
+/-!
+# Survivors
+
+`survivors`: for a slope with small enough total price, at least `1242209 * A.card * W / 1280000`
+of the `A.card * W` points are allowed.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 variable {p W : ℕ} {A : Finset ℤ}
@@ -40,3 +52,5 @@ lemma survivors {α : ZMod p} (hw : 0 < W)
   change 100*(∑ d ∈ spanOf A, (T d).card) ≤ _ at pay
   nlinarith only [pay,size,cnt,hs]
 end Erdos201
+
+end

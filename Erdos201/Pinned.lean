@@ -13,14 +13,33 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 -/
-import Mathlib.Combinatorics.Additive.AP.Three.Defs
-import Mathlib.Data.ENat.Lattice
-import Mathlib.Data.Set.Card
-import Mathlib.Data.Int.Interval
-import Mathlib.Tactic.IntervalCases
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
+module
+
+public import Mathlib.Combinatorics.Additive.AP.Three.Defs
+public import Mathlib.Data.ENat.Lattice
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Int.Interval
+public import Mathlib.Tactic.IntervalCases
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.NormNum
+
+/-!
+# Pinned upstream definitions for Erdős Problem #201
+
+`Set.IsAPOfLengthWith`, `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`,
+`Erdos201.R` and `Erdos201.G` are copied word for word from
+`FormalConjectures/ErdosProblems/201.lean` and
+`FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of google-deepmind/formal-conjectures
+(commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35`; see `NOTICE`). Only the imports are
+narrowed, `public import` is used, the open conjectures of that file are left out, and in
+`isAPOfLength_triple` the final `all_goals omega` is `omega`. The lemmas are the small API the
+rest of the project needs: `R k N` is attained by the interval, `G k N` is attained by some set,
+and `IsAPOfLengthFree 3` is Mathlib's `ThreeAPFree`.
+-/
+
+@[expose] public section
+
 -- Definition extracts and API from google-deepmind/formal-conjectures at ecc6eb8fff91580c0a16ad135adae1d1323b2c35.
 variable {α : Type*} [AddCommMonoid α]
 def Set.IsAPOfLengthWith (s : Set α) (l : ℕ∞) (a d : α) : Prop :=
@@ -68,7 +87,7 @@ theorem isAPOfLength_triple {a b c : ℤ} (hab : a ≠ b) (h : a + c = b + b) :
     · rintro ⟨i, hi, hz⟩
       have hi' : i < 3 := by exact_mod_cast hi
       interval_cases i <;> simp_all
-      all_goals omega
+      omega
 
 /-- The repository's $3$-term AP-free predicate agrees with Mathlib's `ThreeAPFree`. -/
 theorem isAPOfLengthFree_three_iff (s : Set ℤ) :
@@ -97,3 +116,4 @@ theorem isAPOfLengthFree_three_iff (s : Set ℤ) :
 theorem G_attained (k N : ℕ) : ∃ s : Finset ℤ, s.card = N ∧ s.maxAPFreeCard k = G k N :=
   csInf_mem (G_values_nonempty k N)
 end Erdos201
+end

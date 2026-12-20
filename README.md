@@ -1,6 +1,6 @@
 # Uniform Lower Bounds on Three-Term Progression-Free Subsets of Arbitrary Integer Sets (Erdős Problem #201)
 
-**Version 0.1.0.** Both open questions of [Erdős Problem #201](https://www.erdosproblems.com/201) — determining the size of $G_k(N)$ (`erdos_201.parts.i`) and deciding whether $\lim_{N\to\infty} R_3(N)/G_3(N) = 1$ (`erdos_201.parts.ii`) — remain **open**. This repository proves and formalizes in Lean 4 explicit uniform lower bounds for $k = 3$ valid for **every** $N \in \mathbb{N}$:
+**Version 0.2.0.** Both open questions of [Erdős Problem #201](https://www.erdosproblems.com/201) — determining the size of $G_k(N)$ (`erdos_201.parts.i`) and deciding whether $\lim_{N\to\infty} R_3(N)/G_3(N) = 1$ (`erdos_201.parts.ii`) — remain **open**. This repository proves and formalizes in Lean 4 explicit uniform lower bounds for $k = 3$ valid for **every** $N \in \mathbb{N}$:
 $$1242209 \, R_3(N) \le 5120000 \, G_3(N) \qquad \left(\frac{G_3(N)}{R_3(N)} \ge \frac{1242209}{5120000} \approx 0.242619\right)$$
 and the elementary consequence $31 \, R_3(N) \le 128 \, G_3(N)$ ($G_3(N)/R_3(N) \ge 31/128 = 0.2421875$). The uniform constant $1242209/5120000$ is roughly $8.25\times$ Abbott's $1/34$ bound and more than $15.5\times$ the $1/64$ bound in the existing Lean 4 Komlós–Sulyok–Szemerédi formalization.
 
@@ -53,7 +53,7 @@ noncomputable def G (k N : ℕ) : ℕ :=
 > $$31 \, R_3(N) \le 128 \, G_3(N),$$
 > i.e. $G_3(N) \ge \frac{31}{128} R_3(N) = 0.2421875 \, R_3(N)$ uniformly for all $N$.
 
-In Lean 4 (`Erdos201/Uniform.lean`):
+In Lean 4 (`Solution.lean`; the proofs are `Erdos201.uniform_thm` and `Erdos201.elementary_thm` in `Erdos201/Uniform.lean`):
 
 ```lean
 theorem uniform (N : ℕ) : 1242209 * R 3 N ≤ 5120000 * G 3 N
@@ -63,7 +63,7 @@ theorem elementary (N : ℕ) : 31 * R 3 N ≤ 128 * G 3 N
 
 ### Statement fidelity and proof structure
 
-- **Definition alignment (`Erdos201/Pinned.lean`):** Copies `Set.IsAPOfLengthWith`, `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`, and `Erdos201.G` byte-for-byte from `google-deepmind/formal-conjectures` commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35` (narrowing imports and omitting the open conjecture declarations), along with the equivalence `isAPOfLengthFree_three_iff` matching `Set.IsAPOfLengthFree 3` to Mathlib's `ThreeAPFree`.
+- **Definition alignment (`Erdos201/Pinned.lean`):** Copies `Set.IsAPOfLengthWith`, `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`, and `Erdos201.G` byte-for-byte from `google-deepmind/formal-conjectures` commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35` (narrowing the imports and omitting the open conjecture declarations), along with the equivalence `isAPOfLengthFree_three_iff` matching `Set.IsAPOfLengthFree 3` to Mathlib's `ThreeAPFree`.
 - **Proof overview (10 local modules):**
   1. `Erdos201/Pinned.lean` — Upstream definitions and basic attainment/equivalence API (`G_attained`, `isAPOfLengthFree_three_iff`).
   2. `Erdos201/Ranks.lean` — Rank and tail-rank ordering of an arbitrary $N$-element set $A \subset \mathbb{Z}$ and discrete rank-sum bounds (`loss_bound`).
@@ -74,17 +74,17 @@ theorem elementary (N : ℕ) : 31 * R 3 N ≤ 128 * G 3 N
   7. `Erdos201/Score.lean` — Exact discrete triangle summation (`triangle`, `price_sum`) for internal progression collisions across slopes $\alpha \in \mathbb{Z}/p\mathbb{Z}$.
   8. `Erdos201/Average.lean` — Conditioning on slopes avoiding high-multiplicity steps (`choose_slope`) and paired-step accounting (`paid`).
   9. `Erdos201/Loss.lean` — Survivor count lower bound (`survivors`) combining the clipped-step bound with conditional slope averaging.
-  10. `Erdos201/Uniform.lean` — Prime-field averaging comparison (`comparison`) for $|A| \ge 5$, small-$N$ closure ($N \le 4$), and final theorems `Erdos201.uniform` and `Erdos201.elementary`.
+  10. `Erdos201/Uniform.lean` — Prime-field averaging comparison (`comparison`) for $|A| \ge 5$, small-$N$ closure ($N \le 4$), and the final theorems `Erdos201.uniform_thm` and `Erdos201.elementary_thm`. The public theorems `Erdos201.uniform` and `Erdos201.elementary` are declared in `Solution.lean` (see [Registry submission](#registry-submission-palomar)).
 
 ## Evidence
 
 | Part | Checked by | Settles | Novelty (as far as found on 2026-12-20) |
 |---|---|---|---|
-| `Erdos201.uniform`, `Erdos201.elementary` | `lean` | `own-formulation` (explicit uniform $k = 3$ lower bound on the verbatim upstream `Erdos201.R` and `Erdos201.G` definitions) | `original-unclaimed` |
+| `Erdos201.uniform`, `Erdos201.elementary` (`Solution.lean`; proofs `uniform_thm`, `elementary_thm` in `Erdos201/Uniform.lean`) | `lean` + Palomar's Comparator (statement identity with `Challenge.lean`) | `own-formulation` (explicit uniform $k = 3$ lower bound on the verbatim upstream `Erdos201.R` and `Erdos201.G` definitions) | `original-unclaimed` |
 
 Verification summary:
 
-- **Lean 4 kernel check:** `scripts/lean_gate.py` builds `Erdos201.Uniform`, verifies pinned packages in `lake-manifest.json`, replays all 10 local modules with `leanchecker`, and runs the out-of-band axiom audit (`scripts/lean/GateAudit.lean`). Both audited theorems (`Erdos201.uniform` and `Erdos201.elementary`) depend only on `[Classical.choice, Quot.sound, propext]`, with zero `sorry`, `admit`, `native_decide`, or custom axioms.
+- **Lean 4 kernel check:** `scripts/lean_gate.py` builds `Erdos201.Uniform` and `Solution`, verifies pinned packages in `lake-manifest.json`, replays all 11 local modules with `leanchecker`, and runs the out-of-band axiom audit (`scripts/lean/GateAudit.lean`). The four audited theorems (`Erdos201.uniform_thm`, `Erdos201.elementary_thm`, and their public names `Erdos201.uniform` and `Erdos201.elementary` in `Solution.lean`) depend only on `[Classical.choice, Quot.sound, propext]`, with zero `sorry`, `admit`, `native_decide`, or custom axioms.
 - **Independent checks:** Independent cross-family blind mathematical review (Antigravity / Gemini); independent cross-family blind Lean statement audit confirming byte-for-byte definition alignment with `google-deepmind/formal-conjectures` commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35` (Antigravity / Gemini); finite exact-arithmetic Python sanity checks on small sets and transfer integrals.
 
 ## What is not claimed
@@ -111,21 +111,37 @@ Searched and rechecked on **2026-12-20** across: `erdosproblems.com/201`, `teort
 
 ## How to verify
 
-Requires [elan](https://github.com/leanprover/elan) (toolchain pinned in `lean-toolchain`: `leanprover/lean4:v4.34.1`, Mathlib `v4.34.1`) and Python 3:
+Requires [elan](https://github.com/leanprover/elan) (toolchain pinned in `lean-toolchain`: `leanprover/lean4:v4.37.0`, Mathlib `v4.37.0` = `b19a33db3379b26e9dd8e640ee93c4f0548fca0a`) and Python 3:
 
 ```sh
 ./verify.sh
 ```
 
-`verify.sh` fetches the prebuilt Mathlib cache when not already present, then runs `scripts/lean_gate.py`, which performs:
+`verify.sh` first checks (text only) that `Challenge.lean` copies the six upstream definitions of `Erdos201/Pinned.lean` word for word and that the two statements are identical in `Challenge.lean` and `Solution.lean`, fetches the prebuilt Mathlib cache when not already present, elaborates `Challenge.lean` and requires exactly its two deliberate `sorry` warnings and nothing else. It then runs `scripts/lean_gate.py`, which performs:
 
-1. Heuristic source scan across all 10 local `.lean` files and `lakefile.toml` (checking for `sorry`, `admit`, `native_decide`, `axiom`, metaprogramming, and compiler-option flags).
-2. `lake build Erdos201.Uniform`.
+1. Heuristic source scan across all 11 proof files (`Erdos201/*.lean` and `Solution.lean`) and `lakefile.toml` (checking for `sorry`, `admit`, `native_decide`, `axiom`, metaprogramming, and compiler-option flags).
+2. `lake build Erdos201.Uniform Solution`.
 3. `lake-manifest.json` pinned-revision verification.
-4. Kernel replay of all 10 local modules (`Erdos201.Arcs`, `Erdos201.Average`, `Erdos201.Clip`, `Erdos201.Fibre`, `Erdos201.Loss`, `Erdos201.Pinned`, `Erdos201.Ranks`, `Erdos201.Reflection`, `Erdos201.Score`, `Erdos201.Uniform`) via `leanchecker`.
-5. Out-of-band axiom audit via `scripts/lean/GateAudit.lean` (loading built `.olean` files as data) on `Erdos201.uniform` and `Erdos201.elementary`.
+4. Kernel replay of all 11 local modules (`Erdos201.Arcs`, `Erdos201.Average`, `Erdos201.Clip`, `Erdos201.Fibre`, `Erdos201.Loss`, `Erdos201.Pinned`, `Erdos201.Ranks`, `Erdos201.Reflection`, `Erdos201.Score`, `Erdos201.Uniform`, `Solution`) via `leanchecker`.
+5. Out-of-band axiom audit via `scripts/lean/GateAudit.lean` (loading built `.olean` files as data) on `Erdos201.uniform_thm`, `Erdos201.elementary_thm`, and their public names `Erdos201.uniform` and `Erdos201.elementary`.
 
 GitHub Actions CI (`.github/workflows/ci.yml`) runs `bash verify.sh` on every push, tag, and pull request. `verify.sh` and `scripts/lean_gate.py` live inside this repository; an independent verifier can run its own copy of the audit scripts against the Lean sources.
+
+Every Lean file starts with `module` and uses Lean's module system: every import is a `public import`, and each proof module exports all of its declarations with `@[expose] public section` (`scripts/lean/GateAudit.lean` exports only `main`, so that `lean --run` finds it). `lake build` with no target builds `Erdos201.Uniform` (hence all ten `Erdos201.*` modules), `Challenge` and `Solution`.
+
+### Registry submission (Palomar)
+
+The repository carries the files the [Palomar registry](https://submit.palomar-registry.org) requires:
+
+| File | Content |
+|---|---|
+| `Challenge.lean` | The six upstream definitions `Set.IsAPOfLengthWith`, `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R` and `Erdos201.G` (copied word for word from `Erdos201/Pinned.lean`, so the file depends on Mathlib only) and the two headline statements `Erdos201.uniform` and `Erdos201.elementary`, each with a deliberate `sorry` |
+| `Solution.lean` | Proofs of the two Challenge theorems, from `Erdos201.Uniform` (no `sorry`, `admit` or `native_decide`; standard axioms only) |
+| `comparator.json` | Comparator configuration: modules `Challenge` and `Solution`, the two theorem names, permitted axioms `propext`, `Quot.sound`, `Classical.choice` |
+| `formalization.yaml` | Registry metadata (formalization.yaml v0.4) |
+| `.github/workflows/palomar-preflight.yml` | Palomar's mechanical preflight (the registry's reusable `submission.yml` at a pinned commit), run on every push to `main` and by hand |
+
+The compared theorems are partial results: Erdős Problem #201 stays open, only $k = 3$ is treated, and neither constant is claimed to be optimal. The preflight is advisory: it does not run editorial review or registration.
 
 ## AI involvement
 
@@ -133,10 +149,18 @@ GitHub Actions CI (`.github/workflows/ci.yml`) runs `bash verify.sh` on every pu
 - **Independent cross-family blind mathematical review:** Antigravity (Gemini).
 - **Independent cross-family blind Lean statement audit:** Antigravity (Gemini).
 - **Human review and publication:** Nicolas Fernando Martini reviewed the result, prior-work record, and release packaging and authorized publication.
+- **Port to Lean `v4.37.0` and the module system, and registry packaging (version 0.2.0):** GLM 5.4, checked by the same kernel gate.
 
 ## Citation
 
 See [`CITATION.cff`](CITATION.cff).
+
+## Changes in 0.2.0
+
+- Ported the project from Lean and Mathlib `v4.34.1` to `v4.37.0` (Palomar's supported toolchain floor is `v4.35.0-rc2`), and to Lean's module system: every Lean file starts with `module`, every import is a `public import`, and each proof module exports its declarations with `@[expose] public section`. `lake-manifest.json` was regenerated.
+- Adjusted to the new toolchain: `if_pos`/`if_neg` became `ite_eq_left`/`ite_eq_right` (renamed in Lean core), `nonempty_iff_ne_empty` became `ne_empty_iff_nonempty` (renamed in Mathlib), `letI` became `have` for the local `Fact p.Prime` instance, an unused binder of `step_pay` is named `_hb`, two `<;>` became `;`, and in the upstream lemma `isAPOfLength_triple` the final `all_goals omega` became `omega` (the same tactic on the single remaining goal). No theorem statement changed, and the build has no warnings other than the two `sorry` of `Challenge.lean`.
+- Added `Challenge.lean`, `Solution.lean`, `comparator.json`, a root `formalization.yaml` (replacing the `palomar/` draft) and the Palomar preflight workflow. The two headline theorems keep their public names `Erdos201.uniform` and `Erdos201.elementary`, now declared in `Solution.lean`; their proofs are `uniform_thm` and `elementary_thm` in `Erdos201/Uniform.lean`, with the same statements as before.
+- `verify.sh` additionally checks that `Challenge.lean` copies the six definitions word for word, that the two statements are identical in `Challenge.lean` and `Solution.lean`, and that `Challenge.lean` elaborates with exactly two `sorry` warnings; the gate now covers `Solution` as well (11 modules replayed, four theorems audited).
 
 ## License
 

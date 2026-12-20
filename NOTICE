@@ -20,7 +20,10 @@ ecc6eb8fff91580c0a16ad135adae1d1323b2c35:
    Copyright 2025 The Formal Conjectures Authors.
    Licensed under the Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0).
 
-Modifications: imports narrowed to Mathlib dependencies used by the extracted definitions
-and API; open conjecture declarations omitted. The definitions `Set.IsAPOfLengthWith`,
+Modifications: imports narrowed to the Mathlib dependencies used by the extracted definitions
+and API, written as `public import` behind a `module` header; open conjecture declarations
+omitted; in the proof of `isAPOfLength_triple`, `all_goals omega` replaced by `omega` (the
+same tactic on the single remaining goal). The definitions `Set.IsAPOfLengthWith`,
 `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`, and
-`Erdos201.G` are preserved verbatim.
+`Erdos201.G` are preserved verbatim, and `Challenge.lean` repeats these six definitions word
+for word.

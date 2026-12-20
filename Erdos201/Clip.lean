@@ -1,4 +1,17 @@
-import Erdos201.Reflection
+module
+
+public import Erdos201.Reflection
+
+/-!
+# Clipped step cost
+
+`over A d` is the excess of `50 * (centers A d).card` over `3 * A.card` and `clipped A d` caps
+the step count at `3 * A.card`. `clipped_bound` is the global bound: the clipped step counts of
+`A` sum to at most `(37791 * A.card ^ 2 - 42400 * A.card) / 1600`, for `5 ≤ A.card`.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 def over (A : Finset ℤ) (d : ℤ) := 50*(centers A d).card - 3*A.card
@@ -6,7 +19,7 @@ def clipped (A : Finset ℤ) (d : ℤ) := min (50*(centers A d).card) (3*A.card)
 
 variable {A : Finset ℤ} {b c : ℤ}
 
-lemma step_pay (hc : c ∈ A) (hb : b ∈ A)
+lemma step_pay (hc : c ∈ A) (_hb : b ∈ A)
     (best : (fail A b).card ≤ (fail A c).card) :
     200*(mids A (spanOf A) c).card ≤ 153*A.card + over A (2*(c-b)) := by
   have := fail_count hc
@@ -97,3 +110,5 @@ theorem clipped_bound (A : Finset ℤ) (hN : 5 ≤ A.card) :
   have hn : 0 ≤ ∑ d ∈ spanOf A, over A d := Nat.zero_le _
   nlinarith only [hn,hs,he,h,hloss]
 end Erdos201
+
+end

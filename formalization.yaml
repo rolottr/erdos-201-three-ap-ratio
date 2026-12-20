@@ -1,0 +1,270 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Erdős Problem #201: uniform k = 3 lower bounds 1242209/5120000 and 31/128 for G 3 N / R 3 N"
+  description: >-
+    Erdős Problem #201 compares two functions for sets without a k-term arithmetic
+    progression: R k N, the largest size of such a subset of {1, …, N}, and G k N, the
+    largest m such that every set of N integers contains such a subset of size m. Both
+    of its questions are open and are not claimed here. This entry proves in Lean 4
+    (Mathlib only) two uniform statements for k = 3, about the verbatim upstream
+    definitions Erdos201.R and Erdos201.G of google-deepmind/formal-conjectures.
+    Erdos201.uniform: 1242209 * R 3 N <= 5120000 * G 3 N for every N, that is
+    G 3 N >= 0.2426... * R 3 N. Erdos201.elementary: 31 * R 3 N <= 128 * G 3 N for every
+    N, that is G 3 N >= 31/128 * R 3 N. The proof argues for an arbitrary finite set A of
+    at least five integers, averaged over slopes in a prime field, with a reflection bound
+    and a clipped bound on step multiplicities; the supporting theorems (comparison,
+    clipped_bound, fibre_bound, transfer, survivors and the lemmas they rest on) are proved
+    in the ten modules Erdos201/Pinned.lean to Erdos201/Uniform.lean and are not part of
+    the Comparator configuration. This is a partial result: it settles neither
+    erdos_201.parts.i nor erdos_201.parts.ii, it treats only k = 3, and neither constant is
+    claimed to be optimal.
+  authors:
+    - "Nicolas Fernando Martini"
+  responsible_maintainers:
+    - "Nicolas Fernando Martini"
+  contact: "Nicolas Fernando Martini <nmartini.dev@gmail.com>"
+  license: "MIT"
+
+classification:
+  arxiv: ["math.CO", "math.NT"]
+  msc2020: ["11B25", "05D40"]
+
+sources:
+  - title: "Uniform k = 3 lower bounds for G 3 N / R 3 N in Erdős Problem #201: proofs formalized in this repository"
+    type: "original-proof"
+    relationship: "other"
+    location: "Erdos201/Pinned.lean, Erdos201/Ranks.lean, Erdos201/Reflection.lean, Erdos201/Clip.lean, Erdos201/Arcs.lean, Erdos201/Fibre.lean, Erdos201/Score.lean, Erdos201/Average.lean, Erdos201/Loss.lean, Erdos201/Uniform.lean, Challenge.lean, Solution.lean"
+    note: >-
+      The Lean sources hold the proofs of the two compared theorems and of the supporting
+      lemmas. The statements with these constants, the argument (averaging over slopes of a
+      prime-field arc construction, with reflection and clipped bounds on step
+      multiplicities) and the Lean proofs are ours and are not taken from the sources
+      listed below. No earlier public proof or claim of a uniform bound
+      G_3(N)/R_3(N) >= 1242209/5120000 for every N was found in those sources on
+      20 December 2026. This was not a full literature search, so novelty beyond these
+      sources is not established.
+  - title: "Erdős Problem #201"
+    authors:
+      - "Thomas F. Bloom"
+    contributors:
+      - name: "Paul Erdős"
+        role: "problem-proposer"
+    type: "web discussion"
+    location: "https://www.erdosproblems.com/201"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: "Statement of the problem."
+  - title: "Formal Conjectures: FormalConjectures/ErdosProblems/201.lean and FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean"
+    contributors:
+      - name: "The Formal Conjectures Authors"
+        role: "formal-statement-author"
+    type: "other"
+    location: "https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/201.lean"
+    relationship: "other"
+    license: "Apache-2.0"
+    note: >-
+      Source of the definitions Erdos201.R, Erdos201.G, Set.IsAPOfLengthWith,
+      Set.IsAPOfLength, Set.IsAPOfLengthFree and Finset.maxAPFreeCard, pinned at commit
+      ecc6eb8fff91580c0a16ad135adae1d1323b2c35 (file SHA-256
+      87315eeb4cb561847024019428a65cec6968863f7f0f5e024924f7b5cc4c3126 and
+      def47ca6e921c684f5b90fab64aee3eda43b04b0b82bc5ae510207ebb1262a94). They are copied
+      word for word into Erdos201/Pinned.lean and again into Challenge.lean (textual
+      comparisons checked by verify.sh, not Lean proofs). The repository does not import
+      formal-conjectures.
+  - title: "On sets of numbers containing no l terms in arithmetic progression"
+    authors:
+      - "James Riddell"
+    type: "paper"
+    location: "https://www.erdosproblems.com/bibs/Ri69"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      First study of the function G_k(N) and of its separation from R_k(N) at small N.
+      Not used by our proofs.
+  - title: "Linear problems in combinatorial number theory"
+    authors:
+      - "János Komlós"
+      - "Miklós Sulyok"
+      - "Endre Szemerédi"
+    type: "paper"
+    location: "https://doi.org/10.1007/BF01895954"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Proves R_k(N) to be bounded by a constant times G_k(N) for every fixed k, with an
+      unspecified constant that depends on k. Not used by our proofs.
+  - title: "Sidon sets"
+    authors:
+      - "Harvey L. Abbott"
+    type: "paper"
+    location: "https://doi.org/10.4153/CMB-1990-055-4"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Refines the large-N constant of the Komlós–Sulyok–Szemerédi comparison for k = 3
+      (reported as about 1/34). Not used by our proofs.
+  - title: "Maximal subsets free of arithmetic progressions in arbitrary sets"
+    authors:
+      - "Aliaksei Semchankau"
+    type: "paper"
+    location: "https://arxiv.org/abs/2010.04490"
+    relationship: "background"
+    author_endorsement: "not-contacted"
+    note: >-
+      Proves G_k(n) > (1/4 + o(1)) R_k(n) for every k >= 3 along a subsequence, not
+      uniformly for all n. Not used by our proofs.
+  - title: "lean-aportes (LeanAportes/Erdos201)"
+    authors:
+      - "G. Olivares Velázquez"
+    type: "formalization"
+    location: "https://github.com/GurdjieffTrader/lean-aportes"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Lean 4 formalization (2026) of the Komlós–Sulyok–Szemerédi comparison
+      erdos_201.variants.comparison for all k >= 2, with the constant 1/64
+      (R k N <= 64 * G k N). Independent of this entry. Not used by our proofs and not
+      checked by us.
+  - title: "Erdős Problem 201: G₃(14) = G₃(15) = G₃(16) = 7"
+    type: "formalization"
+    location: "https://github.com/yaser92/erdos-201"
+    relationship: "other"
+    author_endorsement: "not-contacted"
+    note: >-
+      Lean 4 formalization (December 2026) of the exact small values
+      G_3(14) = G_3(15) = G_3(16) = 7, registered as PALOMAR-2026-12-19-000281.
+      Independent of this entry. Not used by our proofs and not checked by us.
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-conjectures/blob/ecc6eb8fff91580c0a16ad135adae1d1323b2c35/FormalConjectures/ErdosProblems/201.lean"
+    relationship: "builds-on"
+    note: >-
+      The definitions Erdos201.R, Erdos201.G, Set.IsAPOfLengthWith, Set.IsAPOfLength,
+      Set.IsAPOfLengthFree and Finset.maxAPFreeCard are copied word for word into
+      Erdos201/Pinned.lean and are not imported. The open conjectures erdos_201.parts.i
+      and erdos_201.parts.ii stay open.
+  - id: "https://github.com/GurdjieffTrader/lean-aportes"
+    relationship: "independent"
+    note: >-
+      Lean 4 proof of R k N <= 64 * G k N for all k >= 2 (LeanAportes/Erdos201, 2026).
+      Independent of this entry; not imported.
+  - id: "https://github.com/yaser92/erdos-201"
+    relationship: "independent"
+    note: >-
+      Lean 4 proof of the exact small values G 3 14 = G 3 15 = G 3 16 = 7
+      (PALOMAR-2026-12-19-000281). Independent of this entry; not imported.
+
+status:
+  scope: >-
+    Two compared theorems: Erdos201.uniform and Erdos201.elementary, stated in
+    Challenge.lean and proved in Solution.lean from the ten modules
+    Erdos201/Pinned.lean to Erdos201/Uniform.lean. Zero sorry in Solution.lean and in
+    every file it imports, zero native_decide, standard axioms only; the two sorry in
+    Challenge.lean are the deliberate statement holes. The supporting theorems
+    (Erdos201.comparison, Erdos201.clipped_bound, Erdos201.fibre_bound,
+    Erdos201.transfer, Erdos201.survivors and their lemmas) are not part of the
+    Comparator configuration. Erdős Problem #201 remains open: this is a partial result
+    for k = 3 with explicit constants, not a proof of erdos_201.parts.i or
+    erdos_201.parts.ii.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Codex (gpt-6.3-astra)"
+        - "Antigravity (Gemini)"
+        - "GLM 5.4"
+      framework: "Multi-agent Lean 4 formalization workflow set up and supervised by the author"
+      tool_setup: >-
+        AI agents wrote the mathematical argument and the Lean 4 proofs, with local lake
+        builds, leanchecker kernel replay and the out-of-band axiom audit
+        (scripts/lean_gate.py and scripts/lean/GateAudit.lean). Codex sessions did the
+        proof development and formalization; Antigravity (Gemini) sessions did the blind
+        mathematical review and the Lean statement-fidelity audit. A GLM 5.4 session
+        (version 0.2.0) ported the project from Lean and Mathlib v4.34.1 to v4.37.0 and
+        to the module system, added the Challenge/Solution pair, comparator.json, the
+        preflight workflow and this file. The kernel checks, not the agents, are what the
+        results rest on.
+      prompting_notes: >-
+        The work was done in an Erdős-problem campaign by several agents with a
+        coordinating agent. The author set up and supervised the campaign and decided on
+        publication. The Lean proofs were written by the agents.
+  notes: >-
+    All proof obligations of Solution.lean and of the ten modules it imports are checked
+    by Lean's kernel.
+
+fidelity:
+  divergences: >-
+    The two theorems are explicit uniform k = 3 constant lower bounds, not the open
+    conjectures erdos_201.parts.i or erdos_201.parts.ii. The definitions
+    Set.IsAPOfLengthWith, Set.IsAPOfLength, Set.IsAPOfLengthFree, Finset.maxAPFreeCard,
+    Erdos201.R and Erdos201.G are copied word for word from the pinned formal-conjectures
+    commit into Erdos201/Pinned.lean and again into Challenge.lean (a textual comparison
+    checked by verify.sh, not a Lean proof). Erdos201.G is stated for finite sets of
+    integers, as upstream; the standard reduction from finite sets of real numbers is not
+    formalized.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Antigravity (Gemini): blind mathematical review and blind Lean statement-fidelity audit of version 0.1.0"
+    - "Codex (gpt-6.3-astra): proof development and self-review of version 0.1.0"
+  notes: >-
+    An independent cross-family blind mathematical review and an independent blind Lean
+    statement audit (byte-for-byte alignment of the definitions with
+    google-deepmind/formal-conjectures at the pinned commit) are recorded for version
+    0.1.0. Mechanical checks: leanchecker kernel replay of every local module and the
+    out-of-band axiom audit of the public theorems. The version 0.2.0 port to Lean
+    v4.37.0 and the Challenge/Solution pair were checked by the same mechanical gate only;
+    no separate agent statement check was made of them beyond the textual identity checks
+    in verify.sh. No human expert has reviewed the Lean source.
+
+alignment:
+  namespace: "Erdos201"
+  statements:
+    - source: "1242209 * R 3 N <= 5120000 * G 3 N for every N, with the upstream definitions Erdos201.R and Erdos201.G"
+      lean: "Erdos201.uniform"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.uniform_thm (Erdos201/Uniform.lean)."
+    - source: "31 * R 3 N <= 128 * G 3 N for every N"
+      lean: "Erdos201.elementary"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.elementary_thm (Erdos201/Uniform.lean)."
+    - source: "1242209 * E.card <= 5120000 * A.maxAPFreeCard 3 for E ⊆ Icc 1 A.card progression-free and 5 ≤ A.card"
+      lean: "Erdos201.comparison"
+      module: "Erdos201.Uniform"
+      status: "proved"
+    - source: "Clipped step counts: 1600 * (∑ d ∈ spanOf A, clipped A d) + 42400 * A.card <= 37791 * A.card ^ 2"
+      lean: "Erdos201.clipped_bound"
+      module: "Erdos201.Clip"
+      status: "proved"
+    - source: "Each fibre has at most A.maxAPFreeCard 3 points"
+      lean: "Erdos201.fibre_bound"
+      module: "Erdos201.Fibre"
+      status: "proved"
+    - source: "Transfer over all intercepts: (allowed A W α).card * E.card <= p * A.maxAPFreeCard 3"
+      lean: "Erdos201.transfer"
+      module: "Erdos201.Fibre"
+      status: "proved"
+    - source: "Survivor count: 1242209 * A.card * W <= 1280000 * (allowed A W α).card for a slope of small enough price"
+      lean: "Erdos201.survivors"
+      module: "Erdos201.Loss"
+      status: "proved"
+    - source: "IsAPOfLengthFree 3 agrees with Mathlib's ThreeAPFree"
+      lean: "Erdos201.isAPOfLengthFree_three_iff"
+      module: "Erdos201.Pinned"
+      status: "proved"
+
+acknowledgements: >-
+  Mathlib community, Lean FRO, the Formal Conjectures authors, Thomas F. Bloom
+  (erdosproblems.com), and the authors of the prior work cited above.

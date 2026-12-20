@@ -1,4 +1,16 @@
-import Erdos201.Arcs
+module
+
+public import Erdos201.Arcs
+
+/-!
+# Fibre counting
+
+`fibre_bound`: every fibre is 3-term-progression-free in its first coordinate, so its size is at
+most `A.maxAPFreeCard 3`. `transfer` sums this over all `p` intercepts.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 variable {A E : Finset ℤ} {N p W : ℕ}
@@ -57,3 +69,5 @@ lemma transfer [NeZero p] (α : ZMod p)
     card_product,sum_const,card_univ,ZMod.card,smul_eq_mul] at h
   exact h
 end Erdos201
+
+end

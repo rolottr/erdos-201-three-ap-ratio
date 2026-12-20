@@ -1,4 +1,17 @@
-import Erdos201.Score
+module
+
+public import Erdos201.Score
+
+/-!
+# Averaging over the slopes
+
+`choose_slope` picks a slope whose total price is at most the average `37791 * A.card * W / 6400`.
+`paid` shows that a step with many centres pays its full price, using that the opposite step
+`-d` pays the same.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 variable {p W : ℕ} {A : Finset ℤ}
@@ -46,7 +59,7 @@ lemma paid {α : ZMod p} (hw : 0 < W)
   · simp [price,small,mul_assoc]
   by_cases empty : hits W α d = ∅
   · simp [empty]
-  obtain ⟨u,hu⟩ := nonempty_iff_ne_empty.mpr empty
+  obtain ⟨u,hu⟩ := ne_empty_iff_nonempty.mp empty
   have e : α*d ∈ ball p ((W-1)/2) :=
     ball_mono (by unfold radius; omega) (mem_filter.mp hu).2
   have e' : α*(-d : ℤ) ∈ ball p ((W-1)/2) := by
@@ -54,8 +67,8 @@ lemma paid {α : ZMod p} (hw : 0 < W)
   obtain ⟨hm,ne⟩ := opposite hd
   have sub : ({d,-d} : Finset ℤ) ⊆ spanOf A := insert_subset hd (singleton_subset_iff.mpr hm)
   have hl := sum_le_sum_of_subset_of_nonneg (f:=price A W α) sub (by intros; omega)
-  have pd : price A W α d = 3*A.card*W := by simp only [price,if_neg small,if_pos e]
-  have pm : price A W α (-d) = 3*A.card*W := by simp only [price,opp_centers,if_neg small,if_pos e']
+  have pd : price A W α d = 3*A.card*W := by simp only [price,ite_eq_right small,ite_eq_left e]
+  have pm : price A W α (-d) = 3*A.card*W := by simp only [price,opp_centers,ite_eq_right small,ite_eq_left e']
   simp only [sum_insert (by simpa using ne : d ∉ ({-d} : Finset ℤ)),sum_singleton,
     pd,pm] at hl
   have ha : 0 < A.card := card_pos.mpr (by
@@ -65,3 +78,5 @@ lemma paid {α : ZMod p} (hw : 0 < W)
   exfalso
   nlinarith only [hl,hs,this]
 end Erdos201
+
+end

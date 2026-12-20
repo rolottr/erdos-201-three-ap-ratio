@@ -1,4 +1,19 @@
-import Erdos201.Ranks
+module
+
+public import Erdos201.Ranks
+
+/-!
+# Double reflection
+
+`spanOf A` is the set of nonzero differences of `A`, `mids A D c` the steps `d ∈ D` with `c - d`
+and `c + d` in `A`, `centers A d` the centres of the 3-term progressions of step `d`, and
+`fail A b` the elements whose reflection at `b` is missing from `A`. `reflection` bounds `A.card`
+by the number of centres of step `2 * (c - b)` plus twice the sum of the reflection deficits at
+`b` and `c`.
+-/
+
+@[expose] public section
+
 namespace Erdos201
 open Finset
 def spanOf (A : Finset ℤ) := (A ×ˢ A).image (fun p => p.2 - p.1) |>.erase 0
@@ -108,3 +123,5 @@ lemma reflection (A : Finset ℤ) (b c : ℤ) :
     · intro x _ y _ h; dsimp at h; omega
   omega
 end Erdos201
+
+end
