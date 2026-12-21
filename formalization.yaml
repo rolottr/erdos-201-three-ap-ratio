@@ -113,8 +113,9 @@ sources:
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      Proves G_k(n) > (1/4 + o(1)) R_k(n) for every k >= 3 along a subsequence, not
-      uniformly for all n. Not used by our proofs.
+      States G_k(n) > (1/4 + o(1)) R_k(n) for every integer k > 3 along a subsequence (a
+      member in every interval [n, n exp((log n)^(1/2+o(1)))]), not uniformly for all n, and
+      not for k = 3 as written. Not used by our proofs.
   - title: "lean-aportes (LeanAportes/Erdos201)"
     authors:
       - "G. Olivares Velázquez"
