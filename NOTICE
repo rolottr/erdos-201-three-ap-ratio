@@ -27,3 +27,16 @@ same tactic on the single remaining goal). The definitions `Set.IsAPOfLengthWith
 `Set.IsAPOfLength`, `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R`, and
 `Erdos201.G` are preserved verbatim, and `Challenge.lean` repeats these six definitions word
 for word.
+
+Version 0.3.0 (23 December 2026) adds the modules Erdos201/Free.lean to Erdos201/Dilated.lean.
+Its kernel-decided finite values use four sets published by backlands420/erdos-201-separations
+(https://github.com/backlands420/erdos-201-separations): {0, 3, 5, 6, 7},
+{0, 2, 4, 6, 8, 9, 10, 12, 14, 16, 18}, {0, 4, 6, 8, 9, 10, 11, 12, 13, 14, 16, 18, 22} and
+{0, 2, 4, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 22, 24}, as concrete lists of integers; their
+levels are re-decided in Lean's kernel and nothing is imported from that repository. The theorem
+Erdos201.lifts_eventually_not_deficient depends on Mathlib's formalization of Roth's theorem
+(Mathlib.Combinatorics.Additive.Corner.Roth, Apache-2.0).
+
+The docstrings of the version 0.3.0 modules cite, by lemma number, statements of
+`docs/THEOREMS.md` in https://github.com/rolottr/erdos-201-deficient-hosts (version 0.1.0,
+23 December 2026); no text is copied from that repository into this one.
