@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shared Lean 4 source lexer for lean_gate.py and release_check.py (standard library only).
+r"""Shared Lean 4 source lexer for lean_gate.py and release_check.py (standard library only).
 
 blank(src) returns the source with every comment replaced by spaces and the contents of every string and
 character literal removed, keeping all newlines so that line numbers stay valid. It is a single left-to-right
@@ -11,7 +11,7 @@ start a string. It handles:
   * interpolated strings (s!"...", m!"...", f!"...", and the strings after throwError, throwErrorAt,
     dbg_trace and trace[...]): the text is removed but the code in each `{...}` hole is kept and lexed
     like any other code, so `s!"{by sorry}"` is seen by the scan; `\{` is a literal brace;
-  * character literals 'a', '\\n', '"' (a quote after an identifier character is part of the name, as in x');
+  * character literals 'a', '\n', '"' (a quote after an identifier character is part of the name, as in x');
   * «quoted» names, which may contain comment markers and quotes: copied unchanged.
 An unterminated comment or string blanks the rest of the file, which can only make a scan stricter elsewhere
 (the gate also builds the file, and Lean rejects unterminated comments and strings).

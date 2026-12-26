@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Generate the statement blocks of Challenge.lean and Solution.lean from one list.
 
-The compared theorems of version 0.3.0 are the two uniform bounds of version 0.2.0 (unchanged) and
-the structural theorems of version 0.3.0.  Each statement is written once, in `HEADLINES`, with
+The compared theorems of version 0.4.0 are the two uniform bounds of version 0.2.0 (unchanged), the
+structural theorems of version 0.3.0 (unchanged) and the characteristic-zero transfer theorems of
+version 0.4.0.  Each statement is written once, in `HEADLINES`, with
 the term of `Erdos201/Structural.lean` that proves it; this script writes the `sorry` statement into
 Challenge.lean and the proof into Solution.lean, so the two statements are identical by
 construction.  The definitions that the statements reach are copied word for word from the proof
@@ -32,7 +33,12 @@ DEFINITIONS = [
     ("Erdos201/Dilated.lean", "Avoids"),
     ("Erdos201/Dilated.lean", "reduced"),
     ("Erdos201/Dilated.lean", "ParityOk"),
+    ("Erdos201/Proxy.lean", "IsAPParam"),
+    ("Erdos201/Proxy.lean", "Gr"),
 ]
+
+# definitions that need a variable line of their own in Challenge.lean (inside the namespace)
+VARIABLE_LINES = {}
 
 # name, statement (without `theorem NAME :` and without the proof), proof term, doc comment
 HEADLINES = [
@@ -80,7 +86,7 @@ HEADLINES = [
     ("not_admissible_zero_one", ": ¬ Admissible 2 {0, 1}", "not_admissible_zero_one_thm",
      "`{0, 1}` is not an admissible pair of residues modulo `2` (first published here)."),
     ("admissible_pair_iff", "(M r r' : ℤ) :\n    Admissible M {r, r'} ↔ r = r' ∨ ¬ M ∣ 2 * (r' - r)", "admissible_pair_iff_thm r r'",
-     "**The pair criterion** (first published here). A pair of residues is admissible exactly when `M` does not divide `2 (r' - r)`. For distinct residues `r, r'` in `{0, …, M - 1}` with `M > 0`: every pair is admissible when `M` is odd, and when `M` is even exactly the pairs with `r' - r = M / 2` are not."),
+     "**The pair criterion** (first published here). A pair of residues is admissible exactly when `M` does not divide `2 (r' - r)`: a singleton (`r = r'`) is always admissible; for distinct residues `r, r'` in `{0, …, M - 1}` with `M > 0`, every pair is admissible when `M` is odd, and when `M` is even exactly the pairs with `|r' - r| = M / 2` are not."),
     ("lift_identity", "(M : ℤ) (T A : Finset ℤ) (hM : 0 < M) (hT : T ⊆ Ico 0 M) (hA : Admissible M T) :\n    (lift M T A).maxAPFreeCard 3 = T.card * A.maxAPFreeCard 3",
      "maxAPFreeCard_lift hM hT hA A",
      "**The lift identity.** `f(lift M T A) = |T| * f(A)` for admissible `T` (deficient-hosts notes, Lemma 10 (2))."),
@@ -137,6 +143,28 @@ HEADLINES = [
     ("doubling_law_counterexample_four", ":\n    R 3 (2 * 4) < 2 * R 3 4 ∧ G 3 (2 * 4) = R 3 (2 * 4)",
      "doubling_law_counterexample_four_thm",
      "The second counterexample to the naive doubling law, `N = 4`: `R 3 8 = 4 < 6 = 2 * R 3 4` and `G 3 8 = 4`."),
+    ("isAPOfLength_iff_isAPParam",
+     ".{u} {α : Type u} [AddCommMonoid α] [DecidableEq α] (U : Finset α) (k : ℕ) :\n    ((U : Set α)).IsAPOfLength k ↔ IsAPParam U k",
+     "isAPOfLength_iff_isAPParam_thm U k",
+     "**The upstream reading and the parametrized reading of a finite progression agree**: a finite set is a `k`-term progression in the sense of `google-deepmind/formal-conjectures` exactly when it carries an injective list of `k` of its points with constant step. (The bridging lemma of the transfer theorems of version 0.4.0; `int_proxy` records their provenance.)"),
+    ("maxAPFreeCard_image_of_injective_addMonoidHom",
+     ".{u, v} {V : Type u} {W : Type v} [AddCommGroup V] [AddCommGroup W] (f : V →+ W)\n    (hf : Function.Injective f) (s : Finset V) (k : ℕ) :\n    (s.map (⟨f, hf⟩ : V ↪ W)).maxAPFreeCard k = s.maxAPFreeCard k",
+     "maxAPFreeCard_image_of_injective_addMonoidHom_thm f hf s k",
+     "**An injective homomorphism of abelian groups never changes a level**: for every `k`, the image of `s` under `f` has the same `maxAPFreeCard k` as `s`. (The invariance of the level under an embedding is elementary; its Lean proof belongs to the transfer theorems of version 0.4.0, see `int_proxy`.)"),
+    ("int_proxy",
+     ".{u} {V : Type u} [AddCommGroup V] [Module ℚ V] (s : Finset V) :\n    ∃ t : Finset ℤ, t.card = s.card ∧ ∀ k : ℕ, t.maxAPFreeCard k = s.maxAPFreeCard k",
+     "int_proxy_thm s",
+     "**Integer proxies in characteristic zero.** Every finite set `s` of a vector space over `ℚ` (so of `ℚ`, `ℝ`, `ℂ`, `ℚ^n`, …) has an *integer proxy*: a set `t` of integers with `t.card = s.card` and `t.maxAPFreeCard k = s.maxAPFreeCard k` for every `k` at once. The reduction is classical and is not claimed as new: finite sets of reals are sent to sets of integers without changing their pattern of progressions by taking coordinates in a basis over `ℚ`, clearing denominators and packing the coordinates into one integer (a Freiman-type embedding, in the spirit of Riddell (1969), who states the function for sets of real numbers). What this repository adds is the Lean 4 proof on the upstream definitions; no earlier Lean 4 formalization of it was found on 25 December 2026 in the sources checked (see the README)."),
+    ("G_le_maxAPFreeCard",
+     ".{u} {V : Type u} [AddCommGroup V] [Module ℚ V] (k N : ℕ) (s : Finset V) (hs : s.card = N) :\n    G k N ≤ s.maxAPFreeCard k",
+     "G_le_maxAPFreeCard_thm k N s hs",
+     "**The integer guarantee is the guarantee of every vector space over `ℚ`**. For every finite set `s` of `N` points of reals (or of any vector space over `ℚ`), `G k N ≤ s.maxAPFreeCard k`: every such set contains `G k N` points without a `k`-term progression. (The consequence of the classical integer-proxy reduction `int_proxy` for the function of Riddell (1969); not claimed as new.)"),
+    ("uniform_real",
+     "(N : ℕ) (s : Finset ℝ) (hs : s.card = N) :\n    1242209 * R 3 N ≤ 5120000 * s.maxAPFreeCard 3",
+     "uniform_real_thm N s hs",
+     "**The uniform bound of version 0.2.0 holds for sets of reals**: every set of `N` reals contains at least `(1242209 / 5120000) * R 3 N` points without a 3-term progression (the bound of version 0.2.0, transferred along the integer proxy `int_proxy`)."),
+    ("Gr_eq_G", "(k N : ℕ) : Gr k N = G k N", "Gr_eq_G_thm k N",
+     "**Riddell's real-valued function is `Erdos201.G`**. `Gr k N`, the sharp guarantee for sets of `N` reals (the reading of Riddell (1969)), equals `G k N` for all `k` and `N`: the integer statement of `google-deepmind/formal-conjectures` is the real-valued statement of the literature. The equality of the two readings is classical and is not claimed as new here; the Lean 4 proof is this repository's (no earlier Lean 4 formalization was found on 25 December 2026 in the sources checked, see the README)."),
 ]
 
 
@@ -221,9 +249,10 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.NormNum
-
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Algebra.Rat
 /-!
-# Challenge: Erdős Problem #201 — uniform `k = 3` lower bounds and the structure of hosts
+# Challenge: Erdős Problem #201 — uniform `k = 3` lower bounds, the structure of hosts, and hosts in characteristic zero
 
 [Erdős Problem #201](https://www.erdosproblems.com/201) compares two functions for sets without a
 `k`-term arithmetic progression: `R k N`, the largest size of such a subset of `{1, …, N}`, and
@@ -231,7 +260,7 @@ public import Mathlib.Tactic.NormNum
 Both of its questions are open and are **not** claimed here: `erdos_201.parts.i`, the size of
 `G k N`, and `erdos_201.parts.ii`, whether `R 3 N / G 3 N` tends to `1`.
 
-This file states the theorems of version 0.3.0; each is left as a `sorry` here and proved in
+This file states the theorems of version 0.4.0; each is left as a `sorry` here and proved in
 `Solution.lean`. The six definitions `Set.IsAPOfLengthWith`, `Set.IsAPOfLength`,
 `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R` and `Erdos201.G` are copied word for
 word from `Erdos201/Pinned.lean`, which copies them from
@@ -239,9 +268,9 @@ word from `Erdos201/Pinned.lean`, which copies them from
 `FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of google-deepmind/formal-conjectures
 (commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35`), so that this file depends on Mathlib only.
 The further definitions (`M`, `lag`, `Deficient`, `FarShift`, `defect`, `crossLoss`, `overlapLoss`,
-`Admissible`, `ResidueUnion`, `lift`, `Avoids`, `reduced`, `ParityOk`) are copied word for word from
-the proof modules `Erdos201/Level.lean` to `Erdos201/Dilated.lean`, in the same scope
-(`scripts/verify_statements.py` checks both copies by text).
+`Admissible`, `ResidueUnion`, `lift`, `Avoids`, `reduced`, `ParityOk`, `IsAPParam`, `Gr`) are copied
+word for word from the proof modules `Erdos201/Level.lean` to `Erdos201/Proxy.lean`, in the same
+scope (`scripts/verify_statements.py` checks both copies by text).
 
 A *host* is a finite set of integers and its *level* is `A.maxAPFreeCard 3`, the largest size of a
 subset without a 3-term arithmetic progression. Every statement below is either one of the two
@@ -249,14 +278,23 @@ uniform lower bounds of version 0.2.0 (`uniform`, `elementary`), a statement abo
 (affine invariance, the quadratic bound, the exact criteria through `M`, direct sums, coupled
 unions, residue unions and lifts, two-sided parity sets, the reduced form and the pair bound of
 dilated hosts), or a kernel-decided finite value (`G 3 5`, `R 3 5`, …, the five deficient sizes
-and the two counterexamples to the doubling law). Nothing here decides whether `R 3 N / G 3 N`
-tends to `1`, whether infinitely many sizes are deficient, or whether a host of lag three exists.
+and the two counterexamples to the doubling law), or a theorem of version 0.4.0 about hosts in
+characteristic zero (every finite set of reals, or of any vector space over `ℚ`, has an integer
+proxy with the same level for every `k`; the integer guarantee `G k N` is the guarantee of every
+such space; Riddell's real-valued function `Gr` equals `G`; the uniform bound holds over the reals;
+an injective homomorphism of abelian groups never changes a level). Nothing here decides whether
+`R 3 N / G 3 N` tends to `1`, whether infinitely many sizes are deficient, or whether a host of lag
+three exists.
 
 Where a docstring cites the *deficient-hosts notes*, it names a statement of `docs/THEOREMS.md`
 in `rolottr/erdos-201-deficient-hosts` (version 0.1.0, 23 December 2026) that the theorem
 formalizes. The affine invariance of the level, the characterization of residue unions by
 admissibility, the pair criterion with its example `{0, 1}` modulo `2`, and the pair bound with
-its clique-cover form are first published here. The kernel-decided hosts are the public sets of
+its clique-cover form are first published here. The six theorems of version 0.4.0 on hosts in
+characteristic zero formalize in Lean 4 a classical reduction (coordinates in a basis over `ℚ`,
+denominators cleared, one integer per point), which is not claimed as new; no earlier Lean 4
+formalization of it was found on 25 December 2026 in the sources checked (the README lists them).
+The kernel-decided hosts are the public sets of
 `backlands420/erdos-201-separations`; their levels are re-decided in the kernel, not imported.
 -/
 
@@ -285,7 +323,7 @@ sets of $N$ integers. -/
 noncomputable def G (k N : ℕ) : ℕ :=
   sInf {m : ℕ | ∃ s : Finset ℤ, s.card = N ∧ s.maxAPFreeCard k = m}
 
--- Definition extracts from the proof modules Erdos201/Level.lean to Erdos201/Dilated.lean.
+-- Definition extracts from the proof modules Erdos201/Level.lean to Erdos201/Proxy.lean.
 '''
 
 HEADER_SOLUTION = '''module
@@ -293,22 +331,28 @@ HEADER_SOLUTION = '''module
 public import Erdos201.Structural
 
 /-!
-# Solution: Erdős Problem #201 — uniform `k = 3` lower bounds and the structure of hosts
+# Solution: Erdős Problem #201 — uniform `k = 3` lower bounds, the structure of hosts, and hosts in characteristic zero
 
 Proves the theorems stated in `Challenge.lean`. Each proof is the corresponding theorem of the
 project: `uniform_thm` and `elementary_thm` from `Erdos201/Uniform.lean` for the two uniform bounds
-of version 0.2.0, and the structural theorems of the modules `Erdos201/Search.lean` to
-`Erdos201/Dilated.lean` for the rest. The statements are the same as in `Challenge.lean`, and the
+of version 0.2.0, the structural theorems of the modules `Erdos201/Search.lean` to
+`Erdos201/Dilated.lean` for those of version 0.3.0, and the theorems of `Erdos201/Proxy.lean` for
+those of version 0.4.0. The statements are the same as in `Challenge.lean`, and the
 definitions they mention are those of the proof modules, whose text `Challenge.lean` copies. There
 is no `sorry`, `admit` or `native_decide` in this file or in anything it imports, and the theorems
 depend only on `propext`, `Classical.choice` and `Quot.sound` (`scripts/lean_gate.py` checks this
 out of band). A docstring that cites the *deficient-hosts notes* names the statement of
 `docs/THEOREMS.md` in `rolottr/erdos-201-deficient-hosts` (version 0.1.0) that the theorem
-formalizes; a docstring marked *first published here* does not.
+formalizes; a docstring marked *first published here* does not. The theorems of version 0.4.0 on
+hosts in characteristic zero formalize a classical reduction, which is not claimed as new; their
+docstrings say so.
 
-The finite values (`G 3 5 = 3`, `R 3 14 = 8`, …) are decided by the kernel alone: a lower bound is
-an explicit progression-free subset, an upper bound is a `false` answer of the complete search of
-`Erdos201/Search.lean` (`Search.go`), evaluated by `decide`.
+The finite values (`G 3 5 = 3`, `R 3 14 = 8`, …) are decided by the kernel alone. A lower bound for
+`R 3 N`, or for the level of a host, is an explicit progression-free subset; a lower bound for
+`G 3 N` follows from the quadratic bound (`G_three_gt_of_two_mul_lt`). An upper bound is a `false`
+answer of the complete search of `Erdos201/Search.lean` (`Search.go`), evaluated by `decide`, on
+the interval or on the host; `G 3 14 ≤ 7` follows from it by the inclusion of the 14-point host in
+the 16-point one.
 -/
 
 @[expose] public section
@@ -320,14 +364,17 @@ open Finset
 
 def main():
     check = "--check" in sys.argv
-    defs = "".join(declaration(path, name) for path, name in DEFINITIONS)
+    defs = "".join(VARIABLE_LINES.get(path, "") + declaration(path, name) for path, name in DEFINITIONS)
     challenge = [HEADER_CHALLENGE, defs, "\n"]
     solution = [HEADER_SOLUTION]
     for name, stmt, proof, doc in HEADLINES:
         # the statement of `two_sided_parity` filters by a classical predicate: same scope on both sides
         prefix = "open scoped Classical in\n" if name == "two_sided_parity" else ""
-        challenge.append(f"{prefix}/-- {doc} -/\ntheorem {name} {stmt} := by\n  sorry\n\n")
-        solution.append(f"{prefix}/-- {doc} -/\ntheorem {name} {stmt} :=\n  {proof}\n\n")
+        # a statement that begins with `.{u}` names its universes explicitly (they must be the same
+        # in both files for the registry's comparator, which compares the exported declarations)
+        gap = "" if stmt.startswith(".") else " "
+        challenge.append(f"{prefix}/-- {doc} -/\ntheorem {name}{gap}{stmt} := by\n  sorry\n\n")
+        solution.append(f"{prefix}/-- {doc} -/\ntheorem {name}{gap}{stmt} :=\n  {proof}\n\n")
     challenge.append("end Erdos201\n\nend\n")
     solution.append("end Erdos201\n\nend\n")
     new = {"Challenge.lean": "".join(challenge), "Solution.lean": "".join(solution)}

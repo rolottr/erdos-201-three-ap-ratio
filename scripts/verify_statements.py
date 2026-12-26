@@ -2,8 +2,8 @@
 """Textual checks on Challenge.lean and Solution.lean (no Lean needed).
 
 1. The six upstream definitions are identical in Erdos201/Pinned.lean and Challenge.lean.
-2. The thirteen further definitions of Challenge.lean are identical, word for word, to the
-   declarations of the proof modules Erdos201/Level.lean to Erdos201/Dilated.lean.
+2. The fifteen further definitions of Challenge.lean are identical, word for word, to the
+   declarations of the proof modules Erdos201/Level.lean to Erdos201/Proxy.lean.
 3. Challenge.lean and Solution.lean are exactly what scripts/gen_statements.py writes.
 4. Every theorem of comparator.json is stated once in Challenge.lean (with `sorry`) and once in
    Solution.lean (without), with identical statements; no other theorem is stated.
@@ -71,8 +71,8 @@ def main():
     print("PASS: Challenge.lean and Solution.lean are what scripts/gen_statements.py writes")
 
     # 4. the statements
-    ch = {m.group(1): norm(m.group(2)) for m in re.finditer(r"(?m)^theorem (\w+) (.*?):= by\n  sorry$", challenge, re.S)}
-    so = {m.group(1): norm(m.group(2)) for m in re.finditer(r"(?m)^theorem (\w+) (.*?) :=", solution, re.S)}
+    ch = {m.group(1): norm(m.group(2)) for m in re.finditer(r"(?m)^theorem (\w+) ?(.*?):= by\n  sorry$", challenge, re.S)}
+    so = {m.group(1): norm(m.group(2)) for m in re.finditer(r"(?m)^theorem (\w+) ?(.*?) :=", solution, re.S)}
     if sorted(ch) != sorted(names):
         sys.exit(f"FAIL: Challenge.lean states {sorted(ch)}, comparator.json names {sorted(names)}")
     if sorted(so) != sorted(names):

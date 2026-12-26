@@ -43,7 +43,13 @@
     "Erdos201.deficient_sizes",
     "Erdos201.doubling_law_refuted",
     "Erdos201.doubling_law_counterexample_two",
-    "Erdos201.doubling_law_counterexample_four"
+    "Erdos201.doubling_law_counterexample_four",
+    "Erdos201.isAPOfLength_iff_isAPParam",
+    "Erdos201.maxAPFreeCard_image_of_injective_addMonoidHom",
+    "Erdos201.int_proxy",
+    "Erdos201.G_le_maxAPFreeCard",
+    "Erdos201.uniform_real",
+    "Erdos201.Gr_eq_G"
   ],
   "permitted_axioms": [
     "propext",

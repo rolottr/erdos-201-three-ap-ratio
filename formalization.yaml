@@ -2,14 +2,14 @@
 version: "v0.4"
 
 project:
-  name: "Erdős Problem #201: uniform k = 3 lower bounds for G 3 N / R 3 N, structural theorems for hosts, and kernel-decided deficient sizes"
+  name: "Erdős Problem #201: uniform k = 3 lower bounds for G 3 N / R 3 N, structural theorems for hosts, kernel-decided deficient sizes, and hosts in characteristic zero"
   description: >-
     Erdős Problem #201 compares two functions for sets without a k-term arithmetic
     progression: R k N, the largest size of such a subset of {1, …, N}, and G k N, the
     largest m such that every set of N integers contains such a subset of size m. Both
     of its questions are open and are not claimed here. This entry proves in Lean 4
     (Mathlib only), about the verbatim upstream definitions Erdos201.R and Erdos201.G of
-    google-deepmind/formal-conjectures, three kinds of statements. (1) Two uniform
+    google-deepmind/formal-conjectures, four kinds of statements. (1) Two uniform
     bounds for k = 3 (version 0.2.0, unchanged): Erdos201.uniform, 1242209 * R 3 N <=
     5120000 * G 3 N for every N, and Erdos201.elementary, 31 * R 3 N <= 128 * G 3 N for
     every N. (2) Structural theorems about every host (a finite set of integers) and its
@@ -25,16 +25,42 @@ project:
     bound and its clique-cover form. (3) Finite values decided by the kernel alone:
     R 3 N for N = 2, 4, 5, 8, 11, 13, 14, 16; G 3 5 = 3, G 3 11 = 5, G 3 13 <= 6,
     G 3 14 <= 7, G 3 16 <= 7, so that 5, 11, 13, 14 and 16 are deficient sizes; and the
-    refutation of the naive doubling law. Nineteen of the structural theorems and four of
+    refutation of the naive doubling law. The upper bounds are false answers of a complete
+    search that the kernel evaluates, on the interval or on a host (G 3 14 <= 7 by the
+    inclusion of a 14-point host in a 16-point one); the lower bounds for R 3 N and for the
+    levels of the hosts are explicit progression-free subsets, and the lower bounds for G 3 N
+    (G 3 4 >= 3, G 3 5 >= 3, G 3 8 >= 4, G 3 11 >= 5) follow from the quadratic bound.
+    Nineteen of the structural theorems and four of
     the finite statements formalize statements published in prose on 23 December 2026 in
     rolottr/erdos-201-deficient-hosts (docs/THEOREMS.md, version 0.1.0, with exact Python
     and C checks); the affine invariance of the level, the characterization of residue
     unions by admissibility, the pair criterion with its example, and the pair bound with
     its clique-cover form are first published here. The hosts of 41 points with lag two
     and the deficient sizes 60, 64, 76 and 77 are not proved in Lean; the first public
-    release of G_3(41) <= 14 is due to backlands420/erdos-201-separations. This is a
+    release of G_3(41) <= 14 is due to backlands420/erdos-201-separations. (4) Hosts in
+    characteristic zero (version 0.4.0): every finite set of a vector space over the
+    rationals, in particular every finite set of real numbers, has an integer proxy, a
+    set of integers of the same size with the same maxAPFreeCard k for every k at once
+    (Erdos201.int_proxy); so the integer guarantee G k N is the guarantee for every
+    such space (Erdos201.G_le_maxAPFreeCard), Riddell's real-valued function equals
+    Erdos201.G (Erdos201.Gr_eq_G), the uniform bound holds for sets of reals
+    (Erdos201.uniform_real), and an injective homomorphism of abelian groups never
+    changes a level (Erdos201.maxAPFreeCard_image_of_injective_addMonoidHom), through
+    the agreement of the upstream and the parametrized reading of a finite progression
+    (Erdos201.isAPOfLength_iff_isAPParam). These six statements formalize in Lean 4, on the
+    verbatim upstream definitions, a classical reduction: the points of a finite set of a
+    vector space over the rationals are written in coordinates with respect to a basis, the
+    denominators are cleared, and the coordinates of a point are packed into one integer, so
+    that no progression is created or destroyed. The reduction is folklore of additive
+    combinatorics, in the spirit of Riddell (1969), who states the function for sets of real
+    numbers; it is not claimed as new, and no earlier Lean 4 formalization of it was found on
+    25 December 2026, nor in the recheck of 26 December 2026, in the sources checked (among
+    them the structured tracker erdosledger.com, which records the problem as open with no
+    claim). This is a
     partial result: it settles neither
-    erdos_201.parts.i nor erdos_201.parts.ii, and no constant is claimed to be optimal.
+    erdos_201.parts.i nor erdos_201.parts.ii, and no constant is claimed to be optimal. The
+    bounds, the structural theorems and the finite values are for k = 3; the six theorems on
+    hosts in characteristic zero hold for every k but carry no bound for k other than 3.
   authors:
     - "Nicolas Fernando Martini"
   responsible_maintainers:
@@ -61,8 +87,11 @@ sources:
       these constants, the argument (averaging over slopes of a prime-field arc
       construction, with reflection and clipped bounds on step multiplicities) and the
       Lean proofs. No earlier public proof or claim of a uniform bound
-      G_3(N)/R_3(N) >= 1242209/5120000 for every N was found in the sources listed
-      below on 20 December 2026, or in the sources checked on 23 and 24 December 2026. This was
+      G_3(N)/R_3(N) >= 1242209/5120000 for every N >= 1 (the cross-multiplied inequality
+      1242209 * R 3 N <= 5120000 * G 3 N for every natural N) was found on 20 December 2026 in
+      the sources listed in the README, nor in the rechecks of 21, 23, 24, 25 and 26 December
+      2026; the last two rechecks include the structured tracker erdosledger.com, which records
+      the problem as open with no claim. This was
       not a full literature search, so novelty beyond those sources is not established.
   - title: "Theorems and proofs: deficient hosts, exact m = 73 classification, and structural obstructions for Erdős Problem #201(ii)"
     type: "other"
@@ -114,15 +143,42 @@ sources:
       do not appear in docs/THEOREMS.md of rolottr/erdos-201-deficient-hosts (version
       0.1.0); the residue-union characterization and the pair criterion complement its
       Lemma 10, and the pair bound refines its reduced form (Lemma 5).
+  - title: "Hosts in characteristic zero: integer proxies for finite sets of reals, and Riddell's real-valued function as Erdos201.G"
+    type: "other"
+    authors:
+      - "Nicolas Fernando Martini"
+    relationship: "other"
+    location: "Erdos201/Proxy.lean"
+    note: >-
+      Source of the six theorems of version 0.4.0: isAPOfLength_iff_isAPParam,
+      maxAPFreeCard_image_of_injective_addMonoidHom, int_proxy, G_le_maxAPFreeCard,
+      uniform_real and Gr_eq_G. They formalize in Lean 4, on the verbatim upstream
+      definitions, a classical reduction: coordinates of the points of a finite set in a basis
+      over the rationals, a common multiple of the denominators, and one integer per point
+      whose digits are the scaled coordinates, packed most significant digit first in a base
+      larger than three times the coordinate bound times (the size of the set plus one), which
+      bounds the coefficients of every step relation; uniqueness of a balanced digit string
+      then gives a map that reflects the step relation, and such a map carries progressions
+      to progressions and back. The reduction is folklore of additive combinatorics, in the
+      spirit of Riddell (1969), who states the function for sets of real numbers, and is not
+      claimed as new; uniform_real combines it with the bound of version 0.2.0. Earlier
+      versions of this repository recorded that the reduction from finite sets of real numbers
+      was not formalized, and the README of yaser92/erdos-201 records the same gap; no earlier
+      Lean 4 formalization of int_proxy or Gr_eq_G was found in the sources checked on 25
+      December 2026, nor in the recheck of 26 December 2026, among them the structured tracker
+      erdosledger.com (status open, no claim for the problem). This was not a full literature
+      search, so novelty beyond those sources is not established.
   - title: "Erdős Problem 201 separations: public sets with G₃(N) < R₃(N)"
     type: "other"
     location: "https://github.com/backlands420/erdos-201-separations"
-    relationship: "independently-proves"
+    relationship: "formalizes"
     note: >-
       The public repository of the separations publishes, among others, sets of 5, 11,
       13 and 16 integers whose largest 3-progression-free subsets have 3, 5, 6 and 7
       elements, and a set of 41 points of level 14 (the first public release of the
-      bound G_3(41) <= 14, on 22 December 2026). The Lean proofs of version 0.3.0 use exactly those four
+      bound G_3(41) <= 14, on 22 December 2026). This entry formalizes the finite
+      separations witnessed by four of its sets: the Lean proofs of version 0.3.0 use
+      exactly those four
       sets (0,3,5,6,7; 0,2,4,6,8,9,10,12,14,16,18; 0,4,6,8,9,10,11,12,13,14,16,18,22;
       0,2,4,7,8,9,10,11,12,13,14,16,18,20,22,24), a 14-point subset of the last, and
       re-decide their levels in the kernel by a complete search; they prove G 3 5 = 3,
@@ -235,8 +291,12 @@ sources:
     relationship: "background"
     author_endorsement: "not-contacted"
     note: >-
-      First study of the function G_k(N) and of its separation from R_k(N) at small N.
-      Not used by our proofs.
+      First study of the function G_k(N), stated for sets of real numbers, and of its
+      separation from R_k(N) at small N. Version 0.4.0 proves that the real-valued
+      function of the literature equals Erdos201.G (Erdos201.Gr_eq_G); the paper itself
+      is not used by our proofs. The reduction behind Erdos201.int_proxy and
+      Erdos201.Gr_eq_G (coordinates in a basis over the rationals, denominators cleared)
+      is in the spirit of this work; it is classical and is not claimed as new.
   - title: "Linear problems in combinatorial number theory"
     authors:
       - "János Komlós"
@@ -310,19 +370,28 @@ related_formalizations:
 
 status:
   scope: >-
-    Forty-two compared theorems, stated in Challenge.lean and proved in Solution.lean
-    from the twenty modules Erdos201/Pinned.lean to Erdos201/Structural.lean: the two
+    Forty-eight compared theorems, stated in Challenge.lean and proved in Solution.lean
+    from the twenty-one modules Erdos201/Pinned.lean to Erdos201/Proxy.lean: the two
     uniform bounds of version 0.2.0 (unchanged), twenty-five structural theorems about
-    all hosts and all sizes (uniform statements, not finite tables), and fifteen
+    all hosts and all sizes (uniform statements, not finite tables), fifteen
     kernel-decided finite statements (R 3 N for N = 2, 4, 5, 8, 11, 13, 14, 16; G 3 5 = 3,
     G 3 11 = 5, G 3 13 <= 6, G 3 14 <= 7, G 3 16 <= 7; the deficient sizes 5, 11, 13, 14,
     16; the refutation of the naive doubling law at N = 2 and N = 4; the example
-    {0, 1, 2, 3} of a two-sided parity set). Zero sorry in Solution.lean
-    and in every file it imports, zero native_decide, standard axioms only; the 42 sorry
+    {0, 1, 2, 3} of a two-sided parity set), and six theorems on hosts in characteristic
+    zero (version 0.4.0: every finite set of reals, or of any vector space over the
+    rationals, has an integer proxy with the same maxAPFreeCard k for every k; the
+    integer guarantee G k N holds for every such space; Riddell's real-valued function
+    Gr k N equals G k N; the uniform bound holds over the reals; an injective
+    homomorphism of abelian groups never changes a level; the two readings of a finite
+    progression agree). Zero sorry in Solution.lean
+    and in every file it imports, zero native_decide, standard axioms only; the 48 sorry
     in Challenge.lean are the deliberate statement holes. The lag-2 host of 41 points,
     the deficient sizes 60, 64, 76, 77, a host of lag three, an infinite family of
     deficient sizes and the limit of R 3 N / G 3 N are NOT proved: Erdős Problem #201
-    remains open and this is a partial result for k = 3.
+    remains open, and this is a partial result: the two uniform bounds, the structural
+    theorems and the finite values are statements for k = 3, while the six theorems on
+    hosts in characteristic zero hold for every natural k but carry no bound for k other
+    than 3.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -351,14 +420,17 @@ automation:
         (version 0.3.0). Nineteen of its structural statements and four of its finite
         statements had been published beforehand in rolottr/erdos-201-deficient-hosts
         (version 0.1.0); the other six structural statements were fixed by the author
-        beforehand and are first published here. The kernel checks, not the agents, are
+        beforehand and are first published here. A GLM 5.4 session wrote the module
+        Erdos201/Proxy.lean and its six compared theorems on hosts in characteristic
+        zero (version 0.4.0), after an exact-arithmetic check of the construction on
+        small sets with rational coordinates. The kernel checks, not the agents, are
         what the results rest on.
       prompting_notes: >-
         The work was done in an Erdős-problem campaign by several agents with a
         coordinating agent. The author set up and supervised the campaign and decided on
         publication. The Lean proofs were written by the agents.
   notes: >-
-    All proof obligations of Solution.lean and of the twenty modules it imports are
+    All proof obligations of Solution.lean and of the twenty-one modules it imports are
     checked by Lean's kernel; the finite values are evaluated by the kernel (decide), and
     the second kernels con-ron and nanoda accept the export (./verify.sh records the
     first-kernel gate; the second-kernel dry run is recorded in the release notes).
@@ -372,14 +444,18 @@ fidelity:
     Finset.maxAPFreeCard, Erdos201.R and Erdos201.G are copied word for word from the
     pinned formal-conjectures commit into Erdos201/Pinned.lean and again into
     Challenge.lean (a textual comparison checked by verify.sh, not a Lean proof). The
-    further definitions the structural statements reach (M, lag, Deficient, FarShift,
+    further definitions the statements reach (M, lag, Deficient, FarShift,
     defect, crossLoss, overlapLoss, Admissible, ResidueUnion, lift, Avoids, reduced,
-    ParityOk) are copied word for word from the proof modules into Challenge.lean
-    (scripts/verify_statements.py). The level of a host is the upstream
+    ParityOk, IsAPParam, Gr) are copied word for word from the proof modules into
+    Challenge.lean (scripts/verify_statements.py). The four universe-polymorphic
+    theorems of version 0.4.0 and the definition IsAPParam name their universes
+    explicitly, so that the exported declarations of Challenge.lean and Solution.lean
+    are the same. The level of a host is the upstream
     Finset.maxAPFreeCard 3, which the proofs identify with Mathlib's additive Roth number
     (Erdos201.maxAPFreeCard_three). Erdos201.G is stated for finite sets of integers, as
-    upstream; the standard reduction from finite sets of real numbers is not formalized.
-    The public hosts are used as concrete sets, not imported.
+    upstream; version 0.4.0 proves that finite sets of real numbers give the same
+    function (Erdos201.Gr_eq_G, through Erdos201.int_proxy). The public hosts are used
+    as concrete sets, not imported.
 
 review:
   status: "agent-reviewed"
@@ -387,6 +463,7 @@ review:
     - "Antigravity (Gemini): blind mathematical review and blind Lean statement-fidelity audit of version 0.1.0"
     - "Codex (gpt-6.3-astra): proof development and self-review of version 0.1.0"
     - "independent cross-family blind reviewers (Gemini family): proof-blind statement check of the 42 compared statements of version 0.3.0 (MATCH / NON-VACUOUS), and blind adversarial review and v2 recheck of the frozen version 0.3.0 packet (NO OBJECTION FOUND)"
+    - "version 0.4.0: an exact-arithmetic check of the digit construction on small sets with rational coordinates (planted faults caught), the Lean kernel gates of every version, a frozen blind-review packet, and independent cross-family blind reviewers (Gemini family): a proof-blind statement check of the 48 compared statements and 21 definitions (MATCH / NON-VACUOUS) and a blind adversarial review of the frozen packet (no mathematical objection; findings on wording, metadata and hygiene)"
   notes: >-
     An independent cross-family blind mathematical review and an independent blind Lean
     statement audit (byte-for-byte alignment of the definitions with
@@ -407,10 +484,22 @@ review:
     Only minor cosmetic metadata/doc updates (fixing the ./verify.sh path typo in this
     file, updating review notes and release-day prior-work dates, and adding scrubbed
     copies of both independent review reports under docs/reviews/) were applied for the
-    public release commit; all 22 Lean files, comparator.json, lake-manifest.json and
-    lean-toolchain remain byte-identical to the reviewed v2 packet. Mechanical checks for
+    public release commit of version 0.3.0; for that release, all 22 Lean files,
+    comparator.json, lake-manifest.json and lean-toolchain were byte-identical to the
+    reviewed v2 packet. Mechanical checks for
     every version: leanchecker kernel replay of every local module and the out-of-band
     axiom audit of the compared theorems. No human expert has reviewed the Lean source.
+    The six theorems of version 0.4.0 passed the same kernel gates on a frozen Gate-0
+    packet. An independent cross-family proof-blind statement check of version 0.4.0 read
+    only Challenge.lean, comparator.json, the pinned upstream files and the release text,
+    and returned MATCH / NON-VACUOUS for all 48 compared statements and 21 definitions,
+    with zero regression on version 0.3.0. An independent cross-family blind adversarial
+    review of the frozen version 0.4.0 packet found no mathematical objection in the six
+    new theorems or the 42 unchanged ones, and raised findings on wording, metadata and
+    hygiene; those findings, and the four non-blocking editorial warnings of the
+    registry's review of version 2 of this entry, are addressed in this release by
+    changes to documentation, metadata and scripts only. The Lean statements and the
+    proof bodies are those of the reviewed candidate.
 
 alignment:
   namespace: "Erdos201"
@@ -484,7 +573,37 @@ alignment:
       lean: "Erdos201.G_three_five, Erdos201.R_three_five, Erdos201.G_three_eleven, Erdos201.R_three_eleven, Erdos201.G_three_thirteen_le, Erdos201.R_three_thirteen, Erdos201.G_three_fourteen_le, Erdos201.R_three_fourteen, Erdos201.G_three_sixteen_le, Erdos201.R_three_sixteen, Erdos201.deficient_sizes, Erdos201.doubling_law_refuted, Erdos201.doubling_law_counterexample_two, Erdos201.doubling_law_counterexample_four, Erdos201.two_sided_not_direct_sum"
       module: "Solution"
       status: "proved"
-      note: "Apply the theorems of Erdos201/SmallHosts.lean and Erdos201/Level.lean; every upper bound is a false answer of the complete search Erdos201/Search.go, evaluated by the kernel."
+      note: "Apply the theorems of Erdos201/SmallHosts.lean and Erdos201/Level.lean. The upper bounds for R 3 N and for the levels of the hosts of 5, 11, 13 and 16 points are false answers of the complete search Search.go of Erdos201/Search.lean, evaluated by the kernel; G 3 14 <= 7 follows from the answer for the 16-point host by the inclusion of a 14-point subset. The lower bounds for R 3 N and for the host levels are explicit progression-free subsets; the lower bounds for G 3 N (G 3 4 >= 3, G 3 5 >= 3, G 3 8 >= 4, G 3 11 >= 5) follow from the quadratic bound (Erdos201.quadratic_bound), not from a single host."
+    - source: "The upstream reading of a finite k-term progression (Set.IsAPOfLength k) and the parametrized reading (an injective list of k points of the set with constant step) agree; a bridging lemma of the classical reduction that the theorems of version 0.4.0 listed here formalize, in the spirit of Riddell (1969), which is not claimed as new"
+      lean: "Erdos201.isAPOfLength_iff_isAPParam"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.isAPOfLength_iff_isAPParam_thm (Erdos201/Proxy.lean)."
+    - source: "An injective homomorphism of abelian groups never changes a level: (s.map (Embedding.ofInjective f hf)).maxAPFreeCard k = s.maxAPFreeCard k for every k"
+      lean: "Erdos201.maxAPFreeCard_image_of_injective_addMonoidHom"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.maxAPFreeCard_image_of_injective_addMonoidHom_thm (Erdos201/Proxy.lean)."
+    - source: "Integer proxies in characteristic zero: every finite set s of a vector space over the rationals has a set t of integers with t.card = s.card and t.maxAPFreeCard k = s.maxAPFreeCard k for every k; a classical integer-proxy reduction (coordinates in a basis over the rationals, denominators cleared), not claimed as new"
+      lean: "Erdos201.int_proxy"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.int_proxy_thm (Erdos201/Proxy.lean)."
+    - source: "The integer guarantee is the guarantee of every vector space over the rationals: G k N <= s.maxAPFreeCard k for every finite set s of N points; the consequence of the integer-proxy reduction for the function of Riddell (1969)"
+      lean: "Erdos201.G_le_maxAPFreeCard"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.G_le_maxAPFreeCard_thm (Erdos201/Proxy.lean)."
+    - source: "The uniform bound of version 0.2.0 over the reals: 1242209 * R 3 N <= 5120000 * s.maxAPFreeCard 3 for every set s of N reals; the bound of version 0.2.0 transferred along the integer proxy"
+      lean: "Erdos201.uniform_real"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.uniform_real_thm (Erdos201/Proxy.lean)."
+    - source: "Riddell's real-valued function Gr k N (the sharp guarantee for sets of N reals) equals Erdos201.G k N for all k and N; the equality of the real-valued and the integer reading is classical and is not claimed as new"
+      lean: "Erdos201.Gr_eq_G"
+      module: "Solution"
+      status: "proved"
+      note: "Applies Erdos201.Gr_eq_G_thm (Erdos201/Proxy.lean)."
     - source: "IsAPOfLengthFree 3 agrees with Mathlib's ThreeAPFree"
       lean: "Erdos201.isAPOfLengthFree_three_iff"
       module: "Erdos201.Pinned"

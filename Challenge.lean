@@ -24,9 +24,10 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.NormNum
-
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Algebra.Algebra.Rat
 /-!
-# Challenge: Erdős Problem #201 — uniform `k = 3` lower bounds and the structure of hosts
+# Challenge: Erdős Problem #201 — uniform `k = 3` lower bounds, the structure of hosts, and hosts in characteristic zero
 
 [Erdős Problem #201](https://www.erdosproblems.com/201) compares two functions for sets without a
 `k`-term arithmetic progression: `R k N`, the largest size of such a subset of `{1, …, N}`, and
@@ -34,7 +35,7 @@ public import Mathlib.Tactic.NormNum
 Both of its questions are open and are **not** claimed here: `erdos_201.parts.i`, the size of
 `G k N`, and `erdos_201.parts.ii`, whether `R 3 N / G 3 N` tends to `1`.
 
-This file states the theorems of version 0.3.0; each is left as a `sorry` here and proved in
+This file states the theorems of version 0.4.0; each is left as a `sorry` here and proved in
 `Solution.lean`. The six definitions `Set.IsAPOfLengthWith`, `Set.IsAPOfLength`,
 `Set.IsAPOfLengthFree`, `Finset.maxAPFreeCard`, `Erdos201.R` and `Erdos201.G` are copied word for
 word from `Erdos201/Pinned.lean`, which copies them from
@@ -42,9 +43,9 @@ word from `Erdos201/Pinned.lean`, which copies them from
 `FormalConjecturesForMathlib/Combinatorics/AP/Basic.lean` of google-deepmind/formal-conjectures
 (commit `ecc6eb8fff91580c0a16ad135adae1d1323b2c35`), so that this file depends on Mathlib only.
 The further definitions (`M`, `lag`, `Deficient`, `FarShift`, `defect`, `crossLoss`, `overlapLoss`,
-`Admissible`, `ResidueUnion`, `lift`, `Avoids`, `reduced`, `ParityOk`) are copied word for word from
-the proof modules `Erdos201/Level.lean` to `Erdos201/Dilated.lean`, in the same scope
-(`scripts/verify_statements.py` checks both copies by text).
+`Admissible`, `ResidueUnion`, `lift`, `Avoids`, `reduced`, `ParityOk`, `IsAPParam`, `Gr`) are copied
+word for word from the proof modules `Erdos201/Level.lean` to `Erdos201/Proxy.lean`, in the same
+scope (`scripts/verify_statements.py` checks both copies by text).
 
 A *host* is a finite set of integers and its *level* is `A.maxAPFreeCard 3`, the largest size of a
 subset without a 3-term arithmetic progression. Every statement below is either one of the two
@@ -52,14 +53,23 @@ uniform lower bounds of version 0.2.0 (`uniform`, `elementary`), a statement abo
 (affine invariance, the quadratic bound, the exact criteria through `M`, direct sums, coupled
 unions, residue unions and lifts, two-sided parity sets, the reduced form and the pair bound of
 dilated hosts), or a kernel-decided finite value (`G 3 5`, `R 3 5`, …, the five deficient sizes
-and the two counterexamples to the doubling law). Nothing here decides whether `R 3 N / G 3 N`
-tends to `1`, whether infinitely many sizes are deficient, or whether a host of lag three exists.
+and the two counterexamples to the doubling law), or a theorem of version 0.4.0 about hosts in
+characteristic zero (every finite set of reals, or of any vector space over `ℚ`, has an integer
+proxy with the same level for every `k`; the integer guarantee `G k N` is the guarantee of every
+such space; Riddell's real-valued function `Gr` equals `G`; the uniform bound holds over the reals;
+an injective homomorphism of abelian groups never changes a level). Nothing here decides whether
+`R 3 N / G 3 N` tends to `1`, whether infinitely many sizes are deficient, or whether a host of lag
+three exists.
 
 Where a docstring cites the *deficient-hosts notes*, it names a statement of `docs/THEOREMS.md`
 in `rolottr/erdos-201-deficient-hosts` (version 0.1.0, 23 December 2026) that the theorem
 formalizes. The affine invariance of the level, the characterization of residue unions by
 admissibility, the pair criterion with its example `{0, 1}` modulo `2`, and the pair bound with
-its clique-cover form are first published here. The kernel-decided hosts are the public sets of
+its clique-cover form are first published here. The six theorems of version 0.4.0 on hosts in
+characteristic zero formalize in Lean 4 a classical reduction (coordinates in a basis over `ℚ`,
+denominators cleared, one integer per point), which is not claimed as new; no earlier Lean 4
+formalization of it was found on 25 December 2026 in the sources checked (the README lists them).
+The kernel-decided hosts are the public sets of
 `backlands420/erdos-201-separations`; their levels are re-decided in the kernel, not imported.
 -/
 
@@ -88,7 +98,7 @@ sets of $N$ integers. -/
 noncomputable def G (k N : ℕ) : ℕ :=
   sInf {m : ℕ | ∃ s : Finset ℤ, s.card = N ∧ s.maxAPFreeCard k = m}
 
--- Definition extracts from the proof modules Erdos201/Level.lean to Erdos201/Dilated.lean.
+-- Definition extracts from the proof modules Erdos201/Level.lean to Erdos201/Proxy.lean.
 noncomputable def M (a : ℕ) : ℕ := sSup {n : ℕ | ∃ A : Finset ℤ, A.card = n ∧ A.maxAPFreeCard 3 ≤ a}
 noncomputable def lag (A : Finset ℤ) : ℤ := (R 3 A.card : ℤ) - A.maxAPFreeCard 3
 def Deficient (N : ℕ) : Prop := G 3 N < R 3 N
@@ -116,6 +126,11 @@ noncomputable def reduced (V S : Finset ℤ) : ℕ := by
 def ParityOk (WA WB : Finset ℤ) : Prop :=
   (∀ x ∈ WA, ∀ z ∈ WA, x < z → ∀ y ∈ WB, x + z ≠ 2 * y + 1) ∧
     (∀ y ∈ WB, ∀ y' ∈ WB, y < y' → ∀ x ∈ WA, y + y' + 1 ≠ 2 * x)
+def IsAPParam.{u} {α : Type u} [AddCommMonoid α] (U : Finset α) (k : ℕ) : Prop :=
+  ∃ g : Fin k → α, Function.Injective g ∧ (∀ n, g n ∈ U) ∧ U.card = k ∧
+    ∃ a d : α, ∀ n, g n = a + (n : ℕ) • d
+noncomputable def Gr (k N : ℕ) : ℕ :=
+  sInf {m : ℕ | ∃ s : Finset ℝ, s.card = N ∧ s.maxAPFreeCard k = m}
 
 /-- For every `N`, `1242209 * R 3 N ≤ 5120000 * G 3 N`, that is `G 3 N ≥ 0.2426… * R 3 N` (version 0.2.0, unchanged). -/
 theorem uniform (N : ℕ) : 1242209 * R 3 N ≤ 5120000 * G 3 N := by
@@ -196,7 +211,7 @@ theorem residue_union_iff_admissible (M : ℤ) (T : Finset ℤ) (hM : 0 < M) (hT
 theorem not_admissible_zero_one : ¬ Admissible 2 {0, 1} := by
   sorry
 
-/-- **The pair criterion** (first published here). A pair of residues is admissible exactly when `M` does not divide `2 (r' - r)`. For distinct residues `r, r'` in `{0, …, M - 1}` with `M > 0`: every pair is admissible when `M` is odd, and when `M` is even exactly the pairs with `r' - r = M / 2` are not. -/
+/-- **The pair criterion** (first published here). A pair of residues is admissible exactly when `M` does not divide `2 (r' - r)`: a singleton (`r = r'`) is always admissible; for distinct residues `r, r'` in `{0, …, M - 1}` with `M > 0`, every pair is admissible when `M` is odd, and when `M` is even exactly the pairs with `|r' - r| = M / 2` are not. -/
 theorem admissible_pair_iff (M r r' : ℤ) :
     Admissible M {r, r'} ↔ r = r' ∨ ¬ M ∣ 2 * (r' - r) := by
   sorry
@@ -326,6 +341,36 @@ theorem doubling_law_counterexample_two :
 /-- The second counterexample to the naive doubling law, `N = 4`: `R 3 8 = 4 < 6 = 2 * R 3 4` and `G 3 8 = 4`. -/
 theorem doubling_law_counterexample_four :
     R 3 (2 * 4) < 2 * R 3 4 ∧ G 3 (2 * 4) = R 3 (2 * 4) := by
+  sorry
+
+/-- **The upstream reading and the parametrized reading of a finite progression agree**: a finite set is a `k`-term progression in the sense of `google-deepmind/formal-conjectures` exactly when it carries an injective list of `k` of its points with constant step. (The bridging lemma of the transfer theorems of version 0.4.0; `int_proxy` records their provenance.) -/
+theorem isAPOfLength_iff_isAPParam.{u} {α : Type u} [AddCommMonoid α] [DecidableEq α] (U : Finset α) (k : ℕ) :
+    ((U : Set α)).IsAPOfLength k ↔ IsAPParam U k := by
+  sorry
+
+/-- **An injective homomorphism of abelian groups never changes a level**: for every `k`, the image of `s` under `f` has the same `maxAPFreeCard k` as `s`. (The invariance of the level under an embedding is elementary; its Lean proof belongs to the transfer theorems of version 0.4.0, see `int_proxy`.) -/
+theorem maxAPFreeCard_image_of_injective_addMonoidHom.{u, v} {V : Type u} {W : Type v} [AddCommGroup V] [AddCommGroup W] (f : V →+ W)
+    (hf : Function.Injective f) (s : Finset V) (k : ℕ) :
+    (s.map (⟨f, hf⟩ : V ↪ W)).maxAPFreeCard k = s.maxAPFreeCard k := by
+  sorry
+
+/-- **Integer proxies in characteristic zero.** Every finite set `s` of a vector space over `ℚ` (so of `ℚ`, `ℝ`, `ℂ`, `ℚ^n`, …) has an *integer proxy*: a set `t` of integers with `t.card = s.card` and `t.maxAPFreeCard k = s.maxAPFreeCard k` for every `k` at once. The reduction is classical and is not claimed as new: finite sets of reals are sent to sets of integers without changing their pattern of progressions by taking coordinates in a basis over `ℚ`, clearing denominators and packing the coordinates into one integer (a Freiman-type embedding, in the spirit of Riddell (1969), who states the function for sets of real numbers). What this repository adds is the Lean 4 proof on the upstream definitions; no earlier Lean 4 formalization of it was found on 25 December 2026 in the sources checked (see the README). -/
+theorem int_proxy.{u} {V : Type u} [AddCommGroup V] [Module ℚ V] (s : Finset V) :
+    ∃ t : Finset ℤ, t.card = s.card ∧ ∀ k : ℕ, t.maxAPFreeCard k = s.maxAPFreeCard k := by
+  sorry
+
+/-- **The integer guarantee is the guarantee of every vector space over `ℚ`**. For every finite set `s` of `N` points of reals (or of any vector space over `ℚ`), `G k N ≤ s.maxAPFreeCard k`: every such set contains `G k N` points without a `k`-term progression. (The consequence of the classical integer-proxy reduction `int_proxy` for the function of Riddell (1969); not claimed as new.) -/
+theorem G_le_maxAPFreeCard.{u} {V : Type u} [AddCommGroup V] [Module ℚ V] (k N : ℕ) (s : Finset V) (hs : s.card = N) :
+    G k N ≤ s.maxAPFreeCard k := by
+  sorry
+
+/-- **The uniform bound of version 0.2.0 holds for sets of reals**: every set of `N` reals contains at least `(1242209 / 5120000) * R 3 N` points without a 3-term progression (the bound of version 0.2.0, transferred along the integer proxy `int_proxy`). -/
+theorem uniform_real (N : ℕ) (s : Finset ℝ) (hs : s.card = N) :
+    1242209 * R 3 N ≤ 5120000 * s.maxAPFreeCard 3 := by
+  sorry
+
+/-- **Riddell's real-valued function is `Erdos201.G`**. `Gr k N`, the sharp guarantee for sets of `N` reals (the reading of Riddell (1969)), equals `G k N` for all `k` and `N`: the integer statement of `google-deepmind/formal-conjectures` is the real-valued statement of the literature. The equality of the two readings is classical and is not claimed as new here; the Lean 4 proof is this repository's (no earlier Lean 4 formalization was found on 25 December 2026 in the sources checked, see the README). -/
+theorem Gr_eq_G (k N : ℕ) : Gr k N = G k N := by
   sorry
 
 end Erdos201

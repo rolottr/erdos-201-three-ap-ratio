@@ -10,9 +10,10 @@ public import Erdos201.Unions
 public import Erdos201.Residues
 public import Erdos201.Lifts
 public import Erdos201.Dilated
+public import Erdos201.Proxy
 
 /-!
-# The structure of hosts: the umbrella module of version 0.3.0
+# The structure of hosts: the umbrella module (versions 0.3.0 and 0.4.0)
 
 This module imports every proof module of the repository. `Solution.lean` proves the compared
 theorems of `Challenge.lean` from the theorems gathered here:
@@ -41,5 +42,9 @@ theorems of `Challenge.lean` from the theorems gathered here:
   lag at finitely many sizes only (Roth's theorem);
 * `Erdos201/Dilated.lean`: the reduced form of a dilated host (Lemma 5 of the deficient-hosts
   notes), the pair bound and its clique-cover form (first published here), two-sided parity
-  sets (Lemma 14 (1)).
+  sets (Lemma 14 (1));
+* `Erdos201/Proxy.lean` (version 0.4.0): every finite set of a vector space over `ℚ` (in
+  particular of the reals) has an integer proxy with the same `maxAPFreeCard k` for every `k`;
+  the integer guarantee `G k N` is the guarantee of every such space, and Riddell's real-valued
+  function equals `Erdos201.G`; an injective homomorphism of abelian groups never changes a level.
 -/
